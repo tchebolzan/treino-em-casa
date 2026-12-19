@@ -717,17 +717,35 @@ function telaGpsAtualiza(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&V.tela==='gps'){gAcordar();if(G.ult)G.ult=null}});
 /* ---------- início ---------- */
-function telaLogin(msg){
+function telaLogin(msg,emailEnviado){
   $('#htitle').textContent='Entrar';
-  $('#hsub').textContent='Use o e-mail cadastrado pela família. Você recebe um link para entrar, sem senha.';
-  app.innerHTML='<form id="fl"><label for="l-email">Seu e-mail</label><input id="l-email" type="email" autocomplete="email" required>'+
-  '<p><button class="pri" type="submit">Receber link de acesso</button></p></form>'+(msg?'<div class="note">'+esc(msg)+'</div>':'');
-  $('#fl').onsubmit=async e=>{
+  $('#hsub').textContent='Use a conta da família. Você só precisa entrar uma vez em cada celular.';
+  let h='<div class="card"><button class="pri" id="bgoogle" style="width:100%"><svg width="18" height="18" viewBox="0 0 48 48" style="vertical-align:-3px;margin-right:8px" aria-hidden="true"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>Entrar com Google</button>'+
+    '<p class="mut" style="text-align:center;margin:14px 0 4px">ou receba um código por e-mail</p>';
+  if(!emailEnviado) h+='<form id="fl"><label for="l-email">Seu e-mail</label><input id="l-email" type="email" autocomplete="email" required><p><button type="submit" style="width:100%">Enviar código</button></p></form>';
+  else h+='<form id="fc"><label for="l-cod">Código de 6 dígitos enviado para '+esc(emailEnviado)+'</label><input id="l-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required style="font-size:26px;letter-spacing:6px;text-align:center"><p><button class="hot" type="submit" style="width:100%">Entrar</button></p><p><button type="button" class="ghost" id="bvolta">Usar outro e-mail</button></p></form>';
+  h+='</div>'+(msg?'<div class="note">'+esc(msg)+'</div>':'');
+  app.innerHTML=h;
+  $('#bgoogle').onclick=async()=>{
+    const {error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}});
+    if(error) telaLogin('Não foi possível entrar com Google: '+error.message);
+  };
+  if($('#fl')) $('#fl').onsubmit=async e=>{
     e.preventDefault();
     const email=$('#l-email').value.trim().toLowerCase();
     const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
-    telaLogin(error?'Não foi possível enviar: '+error.message:'Pronto! Abra o e-mail enviado para '+email+' neste mesmo aparelho e toque no link.');
+    if(error) return telaLogin(/rate|limit|seconds/i.test(error.message)?'Muitos e-mails enviados em pouco tempo. Espere alguns minutos ou entre com Google.':'Não foi possível enviar: '+error.message);
+    telaLogin('Enviamos um e-mail para '+email+'. Digite o código aqui (ou toque no link do e-mail, neste mesmo navegador).',email);
   };
+  if($('#fc')){
+    $('#bvolta').onclick=()=>telaLogin();
+    $('#fc').onsubmit=async e=>{
+      e.preventDefault();
+      const token=$('#l-cod').value.replace(/\D/g,'');
+      const {error}=await sb.auth.verifyOtp({email:emailEnviado,token,type:'email'});
+      if(error) telaLogin('Código inválido ou vencido. Confira ou peça outro.',emailEnviado);
+    };
+  }
 }
 async function sair(){await sb.auth.signOut();usuario=null;pessoas={};sessoes={};lsSave();telaLogin()}
 lsLoad();
@@ -736,7 +754,7 @@ try{G=JSON.parse(localStorage.getItem(GK)||'null');if(G)V={tela:'gps',pid:G.pid,
 if(!CFG.url||!window.supabase){setSync('Modo local (sem servidor)');render()}
 else{
   sb=window.supabase.createClient(CFG.url,CFG.key);
-  $('#bsair').onclick=sair;
+  $('#bsair').onclick=()=>{const b=$('#bsair');if(b.dataset.c){b.dataset.c='';b.textContent='Sair';sair()}else{b.dataset.c=1;b.textContent='Sair mesmo? Toque de novo';setTimeout(()=>{b.dataset.c='';b.textContent='Sair'},5000)}};
   sb.auth.onAuthStateChange((ev,session)=>{
     const novo=session?.user||null, mudou=(novo?.id)!==(usuario?.id);
     usuario=novo;
