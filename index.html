@@ -8,38 +8,38 @@
 <meta name="theme-color" content="#e8461e">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1b1b1b,#f3f1ec);--soft:light-dark(#f4f1ea,#232220);--line:light-dark(#e2ddd2,#34322e);--main:#e8461e;--main-ink:#fff;--acc:#ffcc33;--mut:light-dark(#6b665c,#a8a296);--ok:#1f8a4c;--bad:#c62828}
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ee,#0f1d1d);--card:light-dark(#fff,#172a2a);--ink:light-dark(#1d2b2b,#eef5f3);--soft:light-dark(#eef6f4,#1d3433);--line:light-dark(#dfe7e4,#2a4140);--main:#0b7576;--main-ink:#fff;--hot:#ff8a5c;--acc:#ffd166;--mut:light-dark(#5d6b69,#a6b8b5);--ok:#1f8a4c;--bad:#c62828}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
-header{background:var(--main);color:var(--main-ink);padding:18px 16px 22px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--main);color:var(--main-ink);padding:18px 16px 30px;border-radius:0 0 28px 28px}
 header .in,main{max-width:860px;margin:0 auto}
-header h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:4px 0 6px;font-weight:800}
+header h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:6px 0 6px;font-weight:900}
 header p{margin:0;opacity:.92}
 .top{display:flex;gap:8px;align-items:center;justify-content:space-between}
 .top b{font-weight:800;letter-spacing:.2px}
 main{padding:18px 16px 60px}
 h2{font-size:24px;line-height:1.15;margin:26px 0 10px;font-weight:800}
 h3{font-size:18px;margin:16px 0 6px}
-button,.btn{font:600 16px Archivo,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
-button.pri{background:var(--ink);color:var(--bg)}
-button.hot{background:var(--main);border-color:var(--main);color:#fff}
+button,.btn{font:700 16px Nunito,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--main);border-color:var(--main);color:#fff}
+button.hot{background:var(--hot);border-color:var(--hot);color:#1d2b2b;font-weight:800}
 button.ghost{border-color:transparent;background:transparent;text-decoration:underline;padding-inline:6px}
 button.stop{border-color:var(--bad);color:var(--bad)}
 header button{border-color:#fff;color:#fff;background:transparent}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-input,select{font:16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+input,select{font:16px Nunito,system-ui,sans-serif;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);width:100%}
 label{display:block;font-weight:600;margin:12px 0 4px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{margin:0;font-weight:400;display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer}
 .chips input{width:auto;min-height:0}
 .chips label:has(input:checked){border-color:var(--main);background:color-mix(in srgb,var(--main) 12%,transparent)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
-.card{border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--bg)}
+.card{border:0;border-radius:22px;padding:18px;background:var(--card);box-shadow:0 2px 0 var(--line)}
 .person{display:flex;flex-direction:column;gap:10px}
-.av{width:56px;height:56px;border-radius:50%;background:var(--acc);color:#1b1b1b;display:grid;place-items:center;font:800 24px Archivo,sans-serif;flex:none}
+.av{width:56px;height:56px;border-radius:50%;background:var(--acc);color:#1b1b1b;display:grid;place-items:center;font:800 24px Nunito,sans-serif;flex:none}
 .ph{display:flex;gap:12px;align-items:center}
 .ph b{font-size:20px;display:block;line-height:1.2}
 .mut{color:var(--mut);font-size:14px}
@@ -49,9 +49,15 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 .tag.warn{background:color-mix(in srgb,var(--acc) 40%,transparent)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .week{display:flex;gap:4px}.week i{width:22px;height:8px;border-radius:4px;background:var(--line)}.week i.on{background:var(--main)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.hero .fig{order:-1;max-height:150px}}
+.hero h2{margin:0 0 6px}.hero ul{margin:8px 0 14px;padding-left:20px}
+.meter{height:14px;border-radius:999px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.meter i{display:block;height:100%;border-radius:999px;background:var(--main)}.meter.atv i{background:var(--hot)}
+.big{font-size:28px;font-weight:900;line-height:1}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
 .note{background:var(--soft);border-radius:14px;padding:12px 14px;margin:12px 0}
 .note.alert{background:color-mix(in srgb,var(--bad) 12%,var(--bg));border:2px solid var(--bad)}
-.ex{border:2px solid var(--line);border-radius:18px;margin:14px 0;overflow:hidden}
+.ex{border:2px solid var(--line);border-radius:22px;margin:14px 0;overflow:hidden;background:var(--card)}
 .ex.done{border-color:var(--ok)}
 .exh{padding:14px 16px;background:var(--soft)}
 .exh b{font-size:19px}
@@ -73,8 +79,8 @@ table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;bord
 .sync{font-size:13px;opacity:.9}
 .fig{width:100%;max-width:340px;display:block;margin:0 auto}
 .fig .obj{fill:light-dark(#c9c3b6,#4a4741)}.fig .chao{fill:light-dark(#e2ddd2,#34322e)}
-.fig .corpo{stroke:var(--main);stroke-width:7;stroke-linecap:round}.fig .tras{stroke:color-mix(in srgb,var(--main) 45%,var(--bg));stroke-width:7;stroke-linecap:round}
-.fig .cab{fill:var(--main)}.fig .elas{stroke:#2a9d6a;stroke-width:3;stroke-linecap:round}.fig .olho{stroke:#fff;stroke-width:2}
+.fig .corpo{stroke:var(--hot);stroke-width:7;stroke-linecap:round}.fig .tras{stroke:color-mix(in srgb,var(--hot) 45%,var(--card));stroke-width:7;stroke-linecap:round}
+.fig .cab{fill:var(--hot)}.fig .elas{stroke:#2a9d6a;stroke-width:3;stroke-linecap:round}.fig .olho{stroke:#fff;stroke-width:2}
 .mini{width:110px;flex:none}
 .como{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:start;padding:12px 16px 0}
 @media(max-width:600px){.como{grid-template-columns:1fr}}
@@ -89,9 +95,9 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:va
 </head>
 <body>
 <header><div class="in">
-  <div class="top"><b>Treino em casa</b><span class="sync" id="sync">Carregando…</span></div>
-  <h1 id="htitle">Quem vai treinar hoje?</h1>
-  <p id="hsub">Treinos com o peso do corpo, ajustados para cada pessoa da casa.</p>
+  <div class="top"><b>Treino em casa</b><span style="display:flex;gap:12px;align-items:center"><span class="sync" id="sync">Carregando…</span><button class="ghost hidden" id="bsair" style="color:#fff;min-height:36px;padding:0 4px;border:0">Sair</button></span></div>
+  <h1 id="htitle">Olá!</h1>
+  <p id="hsub">Seu treino em casa, no seu ritmo.</p>
 </div></header>
 <main id="app"><p>Carregando o app…</p></main>
 <footer>O app orienta com base nas diretrizes da OMS, ACSM e NSCA, mas não substitui avaliação de médico ou profissional de educação física. Em emergência ligue 192 (SAMU).</footer>
@@ -272,13 +278,81 @@ function statusParq(p){
   if(s==='cuidados') return '<span class="tag warn">Liberado com cuidados</span>';
   return '<span class="tag ok">Liberado</span>';
 }
+const ATIV=[['caminhada','Caminhada'],['corrida','Corrida'],['bicicleta','Bicicleta'],['natacao','Natação'],['danca','Dança'],['esporte','Esporte ou jogo'],['outra','Outra']];
+const INTENS=[['leve','Leve: respira normal'],['moderada','Moderada: conversa, mas não canta'],['vigorosa','Vigorosa: difícil falar']];
+const nomeAtv=v=>(ATIV.find(a=>a[0]===v)||['','Atividade'])[1];
+function minutosSemana(p){
+  const ini=new Date();ini.setDate(ini.getDate()-6);
+  let conta=0,leve=0;
+  Object.values(sessoes).forEach(s=>{if(s.pid!==p.id||s.tipo!=='atividade'||new Date(s.data+'T12:00')<ini)return;
+    if(s.int==='vigorosa')conta+=2*s.min;else if(s.int==='moderada')conta+=+s.min;else leve+=+s.min});
+  return {conta,leve,meta:faixa(p)==='crianca'?420:150};
+}
+const meuEmail=()=>(usuario?.email||'').toLowerCase();
+const meuPerfil=()=>usuario?Object.values(pessoas).find(p=>(p.email||'').toLowerCase()===meuEmail()):null;
 function semana(p){
   const ini=new Date();ini.setDate(ini.getDate()-6);
-  const n=Object.values(sessoes).filter(s=>s.pid===p.id&&!s.abortada&&new Date(s.data+'T12:00')>=ini).length;
+  const n=Object.values(sessoes).filter(s=>s.pid===p.id&&!s.abortada&&s.tipo!=='atividade'&&new Date(s.data+'T12:00')>=ini).length;
   const meta=+p.dias||3;
   return {n,meta,html:'<div class="week" title="Treinos nos últimos 7 dias">'+Array.from({length:meta},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</div>'};
 }
 function home(){
+  if(usuario) return homePessoal();
+  homeFamilia();
+}
+function homePessoal(){
+  const p=meuPerfil();
+  const dia=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+  if(!p){
+    $('#htitle').textContent='Bem-vindo!';
+    $('#hsub').textContent='Vamos montar o seu treino. Leva uns 5 minutos.';
+    const livres=Object.values(pessoas).filter(q=>!q.email);
+    let h='<div class="card"><h2 style="margin-top:0">Primeiro, seu perfil</h2><p>Você responde algumas perguntas sobre idade, objetivo e saúde, faz um teste rápido de nível e o app monta o seu treino.</p><button class="hot" data-a="nova">Criar meu perfil</button></div>';
+    if(livres.length) h+='<h2>Ou este perfil já é seu?</h2><div class="grid">'+livres.map(q=>'<div class="card"><b>'+esc(q.nome)+'</b><br><span class="mut">'+esc(q.idade)+' anos</span><p><button data-a="claim" data-id="'+q.id+'">Sou eu</button></p></div>').join('')+'</div>';
+    app.innerHTML=h;return;
+  }
+  V.pid=p.id;
+  $('#htitle').textContent='Olá, '+p.nome.trim().split(/\s+/)[0]+'!';
+  $('#hsub').textContent=dia.charAt(0).toUpperCase()+dia.slice(1);
+  const w=semana(p), m=minutosSemana(p);
+  const hojeFeito=Object.values(sessoes).some(s=>s.pid===p.id&&s.tipo!=='atividade'&&!s.abortada&&s.data===hoje());
+  let h='';
+  if(p.checarDor) h+='<div class="note"><b>A dor de ontem voltou ao normal hoje de manhã?</b><div class="row" style="margin-top:8px"><button data-a="dorok" data-id="'+p.id+'">Sim</button><button data-a="dorruim" data-id="'+p.id+'">Não</button></div></div>';
+  // treino de hoje
+  let hero;
+  if(!p.parq) hero='<h2>Falta a triagem de saúde</h2><p>São 7 perguntas rápidas antes do primeiro treino.</p><button class="hot" data-a="parq" data-id="'+p.id+'">Fazer a triagem</button>';
+  else if(p.parq.status==='avaliar') hero='<h2>Antes de começar</h2><p>Sua triagem indicou que é melhor conversar com um médico ou profissional de educação física. Com a liberação, refaça a triagem.</p><button data-a="parq" data-id="'+p.id+'">Refazer triagem</button>';
+  else {
+    const pads=padroesDe(p), ex=pads.map(pad=>estado(p,pad).passo);
+    hero=(hojeFeito?'<span class="tag ok">Treino de hoje feito</span><h2 style="margin-top:8px">Bom trabalho!</h2><p>Amanhã é dia de descanso ou de uma caminhada. Se quiser treinar de novo hoje, tudo bem pegar leve.</p>':'<h2>Seu treino de hoje</h2><span class="mut">'+ex.length+' exercícios · cerca de '+(ex.length*5+5)+' minutos</span>')+
+      '<ul>'+ex.map(e=>'<li>'+e.n+'</li>').join('')+'</ul><button class="'+(hojeFeito?'':'hot')+'" data-a="treinar" data-id="'+p.id+'">'+(hojeFeito?'Treinar de novo':'Começar treino')+'</button>';
+    hero='<div class="hero"><div>'+hero+'</div>'+figuraExercicio(ex[0].id)+'</div>';
+  }
+  h+='<div class="card">'+hero+'</div>';
+  // semana
+  h+='<h2>Sua semana</h2><div class="grid">'+
+    '<div class="card"><span class="mut">Treinos de força</span><div class="big">'+w.n+' <span style="font-size:18px">de '+w.meta+'</span></div><div class="meter"><i style="width:'+Math.min(100,w.n/w.meta*100)+'%"></i></div><span class="mut">últimos 7 dias</span></div>'+
+    '<div class="card"><span class="mut">Atividade física</span><div class="big">'+m.conta+' <span style="font-size:18px">de '+m.meta+' min</span></div><div class="meter atv"><i style="width:'+Math.min(100,m.conta/m.meta*100)+'%"></i></div><span class="mut">meta da OMS'+(m.leve?' · mais '+m.leve+' min leves':'')+'</span></div></div>';
+  // registrar atividade
+  h+='<h2>Registrar atividade</h2><form class="card" id="fa">'+
+    '<label>O que você fez?</label>'+chips('atv',ATIV,'caminhada','radio')+
+    '<div class="grid" style="margin-top:4px"><div><label for="a-min">Minutos</label><input id="a-min" type="number" inputmode="numeric" min="1" max="600" required placeholder="30"></div>'+
+    '<div><label for="a-data">Dia</label><input id="a-data" type="date" value="'+hoje()+'" max="'+hoje()+'"></div></div>'+
+    '<label>Intensidade</label>'+chips('int',INTENS,'moderada','radio')+
+    '<p class="mut">Atividade vigorosa conta em dobro na meta. Atividade leve é ótima, mas não entra na meta.</p>'+
+    '<button class="pri" type="submit">Salvar atividade</button><span id="a-ok" class="mut" style="margin-left:10px"></span></form>';
+  h+='<div class="links"><button data-a="perfil" data-id="'+p.id+'">Meu perfil</button><button data-a="hist" data-id="'+p.id+'">Histórico</button><button data-a="lib">Todos os exercícios</button></div>';
+  h+='<details class="passo"><summary>Como o app monta o seu treino</summary><p>Força 2 a 3 vezes por semana com todos os grandes grupos musculares; pare cada série com repetições sobrando; quando ficar fácil, o app sobe para um exercício mais difícil; dor acima de 5 de 10 faz o exercício descer de nível. Para atividade física, a OMS recomenda 150 minutos por semana de intensidade moderada para adultos e idosos, e 60 minutos por dia para crianças e adolescentes.</p></details>';
+  app.innerHTML=h;
+  $('#fa').onsubmit=e=>{
+    e.preventDefault();
+    const g=n=>document.querySelector('input[name='+n+']:checked')?.value;
+    const mins=+$('#a-min').value; if(!(mins>0)) return;
+    salvar('sessoes',{id:uid(),pid:p.id,tipo:'atividade',atv:g('atv')||'outra',int:g('int')||'moderada',min:mins,data:$('#a-data').value||hoje()});
+    homePessoal(); $('#a-ok').textContent='Atividade salva!';
+  };
+}
+function homeFamilia(){
   $('#htitle').textContent='Quem vai treinar hoje?';
   $('#hsub').textContent='Treinos com o peso do corpo, ajustados para cada pessoa da casa.';
   const l=Object.values(pessoas).sort((a,b)=>a.nome.localeCompare(b.nome));
@@ -305,7 +379,7 @@ function home(){
 function chips(name,opts,sel,type='checkbox'){return '<div class="chips">'+opts.map(([v,t])=>'<label><input type="'+type+'" name="'+name+'" value="'+v+'"'+((Array.isArray(sel)?sel.includes(v):sel===v)?' checked':'')+'> '+t+'</label>').join('')+'</div>'}
 function perfil(){
   const p=V.pid?pessoas[V.pid]:{equip:['cadeira'],dias:3,exp:'iniciante',obj:'saude'};
-  $('#htitle').textContent=V.pid?'Perfil de '+p.nome:'Nova pessoa';
+  $('#htitle').textContent=V.pid?(usuario?'Meu perfil':'Perfil de '+p.nome):(usuario?'Meu perfil':'Nova pessoa');
   $('#hsub').textContent='Esses dados definem a dose semanal, os exercícios possíveis e o ritmo de progresso.';
   app.innerHTML='<form id="fp">'+
   '<label for="f-nome">Nome</label><input id="f-nome" required value="'+esc(p.nome)+'">'+
@@ -322,7 +396,7 @@ function perfil(){
   $('#fp').onsubmit=e=>{
     e.preventDefault();
     const g=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(i=>i.value);
-    const q={...(V.pid?pessoas[V.pid]:{id:uid(),inicio:hoje(),niveis:{}}),nome:$('#f-nome').value.trim(),idade:+$('#f-idade').value,exp:g('exp')[0]||'iniciante',obj:g('obj')[0]||'saude',dias:+$('#f-dias').value,equip:g('equip'),dor:g('dor'),cond:g('cond')};
+    const q={...(V.pid?pessoas[V.pid]:{id:uid(),inicio:hoje(),niveis:{},email:usuario?meuEmail():undefined}),nome:$('#f-nome').value.trim(),idade:+$('#f-idade').value,exp:g('exp')[0]||'iniciante',obj:g('obj')[0]||'saude',dias:+$('#f-dias').value,equip:g('equip'),dor:g('dor'),cond:g('cond')};
     salvar('pessoas',q);
     if(!V.pid) ir('parq',{pid:q.id,parq:null}); else ir('home');
   };
@@ -448,7 +522,7 @@ function hist(){
   const re=p.teste&&diasEntre(p.teste,hoje())>=42;
   let h=re?'<div class="note"><b>Já faz 6 semanas do último teste de nível.</b> Refaça para recalibrar. <button data-a="teste" data-id="'+p.id+'">Refazer teste</button></div>':'';
   h+='<h2>Nível atual</h2><table><tbody>'+padroesDe(p).map(pad=>{const e=estado(p,pad);return '<tr><td>'+PADROES[pad].nome+'</td><td><b>'+esc(e.passo.n)+'</b><br><span class="mut">degrau '+(e.idx+1)+' de '+e.lad.length+' · '+e.sets+'x '+e.alvo+(e.seg?' s':' rep.')+'</span></td></tr>'}).join('')+'</tbody></table>';
-  h+='<h2>Sessões</h2>'+(l.length?'<table class="stack"><thead><tr><th>Data</th><th>Exercícios</th></tr></thead><tbody>'+l.map(s=>'<tr><td>'+fmtData(s.data)+(s.abortada?'<br><span class="tag bad">interrompido</span>':'')+'</td><td>'+s.itens.map(it=>esc(it.ex)+': '+it.sets.filter(x=>x.reps!=='').map(x=>esc(x.reps)).join(' / ')).join('<br>')+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">Nenhum treino ainda.</p>');
+  h+='<h2>Sessões</h2>'+(l.length?'<table class="stack"><thead><tr><th>Data</th><th>O que fez</th></tr></thead><tbody>'+l.map(s=>'<tr><td>'+fmtData(s.data)+(s.abortada?'<br><span class="tag bad">interrompido</span>':'')+'</td><td>'+(s.tipo==='atividade'?'<b>'+nomeAtv(s.atv)+'</b> · '+esc(s.min)+' min · '+esc(s.int):s.itens.map(it=>esc(it.ex)+': '+it.sets.filter(x=>x.reps!=='').map(x=>esc(x.reps)).join(' / ')).join('<br>'))+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">Nenhum treino ainda.</p>');
   h+='<p><button class="pri" data-a="home">Voltar</button></p>';
   app.innerHTML=h;
 }
@@ -483,6 +557,7 @@ app.addEventListener('click',e=>{
   else if(a==='treino'||a==='treinar') ir('treino',{pid:id,ses:V.ses&&V.ses.pid===id?V.ses:null});
   else if(a==='hist') ir('hist',{pid:id});
   else if(a==='lib') ir('lib',{});
+  else if(a==='claim'){const p=pessoas[id];p.email=meuEmail();salvar('pessoas',p);render()}
   else if(a==='desc') timer(faixa(pessoas[V.pid])==='crianca'?60:90);
   else if(a==='t30') tLeft+=30;
   else if(a==='tstop'){clearInterval(tm);$('#timer').classList.add('hidden')}
@@ -515,12 +590,12 @@ try{const r=JSON.parse(localStorage.getItem(LS+'-ses')||'null');if(r&&r.data===h
 if(!CFG.url||!window.supabase){setSync('Modo local (sem servidor)');render()}
 else{
   sb=window.supabase.createClient(CFG.url,CFG.key);
+  $('#bsair').onclick=sair;
   sb.auth.onAuthStateChange((ev,session)=>{
     const novo=session?.user||null, mudou=(novo?.id)!==(usuario?.id);
     usuario=novo;
-    if(!usuario){setSync('Não conectado');telaLogin();return}
-    $('#sync').innerHTML='<button class="ghost" id="bsair" style="color:#fff;min-height:0;padding:0">Sair</button>';
-    $('#bsair').onclick=sair;
+    if(!usuario){setSync('Não conectado');$('#bsair').classList.add('hidden');telaLogin();return}
+    $('#bsair').classList.remove('hidden');
     if(mudou){render();carregar()}
   });
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregar()});
