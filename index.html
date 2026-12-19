@@ -176,11 +176,26 @@ let sb=null, pessoas={}, sessoes={}, usuario=null;
 const LS='treino-casa-v1';
 function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');pessoas=o.pessoas||{};sessoes=o.sessoes||{}}catch(e){}}
 function lsSave(){try{localStorage.setItem(LS,JSON.stringify({pessoas,sessoes}))}catch(e){}}
-async function salvar(col,obj){
-  (col==='pessoas'?pessoas:sessoes)[obj.id]=obj; lsSave();
-  if(!sb||!usuario) return;
+// Cada gravação fica marcada como pendente até o banco confirmar; pendentes são reenviadas ao abrir o app.
+const PK=LS+'-pend';
+function pend(){try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch(e){return {}}}
+function setPend(o){try{localStorage.setItem(PK,JSON.stringify(o))}catch(e){}}
+function toast(t){let n=$('#toast');if(!n){n=document.createElement('div');n.id='toast';n.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:20;background:var(--bad);color:#fff;padding:12px 14px;border-radius:14px;font-weight:700;max-width:640px;margin:0 auto';document.body.appendChild(n)}n.textContent=t;n.hidden=false;clearTimeout(n._t);n._t=setTimeout(()=>n.hidden=true,8000)}
+async function enviar(col,obj){
   const {error}=await sb.from('registros').upsert({col,id:obj.id,data:obj,atualizado:new Date().toISOString()});
-  setSync(error?'Erro ao salvar: '+error.message:'Sincronizado');
+  if(error){setSync('Não sincronizado');toast('Não consegui salvar no servidor ('+error.message+'). Ficou guardado neste celular e vou tentar de novo.');return false}
+  const p=pend();delete p[col+'|'+obj.id];setPend(p);setSync('Sincronizado');return true;
+}
+async function salvar(col,obj){
+  obj._t=Date.now();
+  (col==='pessoas'?pessoas:sessoes)[obj.id]=obj; lsSave();
+  const p=pend();p[col+'|'+obj.id]=1;setPend(p);
+  if(!sb||!usuario) return;
+  return enviar(col,obj);
+}
+async function reenviar(){
+  if(!sb||!usuario) return;
+  for(const k of Object.keys(pend())){const [col,id]=k.split('|');const o=(col==='pessoas'?pessoas:sessoes)[id];if(o){if(!await enviar(col,o))return}else{const p=pend();delete p[k];setPend(p)}}
 }
 async function apagar(col,id){
   delete (col==='pessoas'?pessoas:sessoes)[id]; lsSave();
@@ -191,7 +206,15 @@ async function carregar(){
   const {data,error}=await sb.from('registros').select('col,id,data');
   if(error){setSync('Sem conexão: dados deste aparelho');return}
   const P={},S={};data.forEach(r=>{(r.col==='pessoas'?P:S)[r.id]=r.data});
+  // junta com o que está neste celular: o mais novo vence, e o que só existe aqui é enviado
+  const pd=pend();
+  for(const [col,loc,rem] of [['pessoas',pessoas,P],['sessoes',sessoes,S]]){
+    for(const id in loc){const l=loc[id],r=rem[id];
+      if(!r||pd[col+'|'+id]||(l._t||0)>(r._t||0)){rem[id]=l;pd[col+'|'+id]=1}}
+  }
+  setPend(pd);
   pessoas=P;sessoes=S;lsSave();setSync('Sincronizado');
+  reenviar();
   if(V.tela==='home'||V.tela==='hist')render();
 }
 function setSync(t){$('#sync').textContent=t}
@@ -335,6 +358,7 @@ function homePessoal(){
   const w=semana(p), m=minutosSemana(p);
   const hojeFeito=Object.values(sessoes).some(s=>s.pid===p.id&&s.tipo!=='atividade'&&!s.abortada&&s.data===hoje());
   let h='';
+  if(p.andamento&&p.andamento.data===hoje()&&p.andamento.itens.some(it=>it.sets.some(x=>x.reps!==''))) h+='<div class="note"><b>Você tem um treino em andamento.</b> <button class="hot" data-a="treinar" data-id="'+p.id+'">Continuar treino</button></div>';
   if(p.checarDor) h+='<div class="note"><b>A dor de ontem voltou ao normal hoje de manhã?</b><div class="row" style="margin-top:8px"><button data-a="dorok" data-id="'+p.id+'">Sim</button><button data-a="dorruim" data-id="'+p.id+'">Não</button></div></div>';
   // treino de hoje
   let hero;
@@ -475,6 +499,7 @@ function treino(){
   const p=pessoas[V.pid];
   if(!p.parq) return ir('parq',{parq:null});
   if(p.parq.status==='avaliar'){app.innerHTML='<div class="note alert"><b>'+esc(p.nome)+' precisa de avaliação profissional antes de treinar.</b><p>Depois da liberação, refaça a triagem no perfil.</p></div><div class="row"><button data-a="parq" data-id="'+p.id+'">Refazer triagem</button><button data-a="home">Voltar</button></div>';return}
+  if((!V.ses||V.ses.pid!==p.id)&&p.andamento&&p.andamento.data===hoje()) V.ses=JSON.parse(JSON.stringify(p.andamento));
   if(!V.ses||V.ses.pid!==p.id) V.ses=novaSessao(p);
   const s=V.ses, f=faixa(p), temDor=(p.dor||[]).length>0;
   $('#htitle').textContent='Treino de '+p.nome;
@@ -501,14 +526,17 @@ function treino(){
           :'<span class="step"><button data-a="menos" data-k="'+k+'" data-j="'+j+'" aria-label="Menos uma repetição">−</button><b>'+q+'</b><button data-a="mais" data-k="'+k+'" data-j="'+j+'" aria-label="Mais uma repetição">+</button></span><button class="'+(ehAtual?'hot ':'')+'ok" data-a="feita" data-k="'+k+'" data-j="'+j+'">Feita</button>')+'</div>';
       }).join('')+'</div></div>';
   });
-  h+='<div class="row" style="margin:20px 0"><button class="hot" data-a="fim">Concluir treino</button><button class="stop" data-a="parar">Parar: senti algo errado</button><button class="ghost" data-a="home">Sair sem salvar</button></div>';
+  h+='<div class="row" style="margin:20px 0"><button class="hot" data-a="fim">Concluir treino</button><button class="stop" data-a="parar">Parar: senti algo errado</button><button data-a="home">Voltar ao início (continua depois)</button><button class="ghost" data-a="descarta">Descartar treino</button></div>';
   app.innerHTML=h;
   descRender();
 }
 /* ---------- séries e descanso ---------- */
 const EFS=[[4,'Fácil','sobrariam 4 ou mais'],[2,'Na medida','sobrariam 2 ou 3'],[0,'No limite','sobraria 0 ou 1']];
 function proxima(s){for(let k=0;k<s.itens.length;k++)for(let j=0;j<s.itens[k].sets.length;j++)if(s.itens[k].sets[j].reps==='')return {k,j};return null}
-function salvaSes(){try{localStorage.setItem(LS+'-ses',JSON.stringify(V.ses))}catch(e){}}
+let sesTm=null;
+function salvaSes(){try{localStorage.setItem(LS+'-ses',JSON.stringify(V.ses))}catch(e){}
+  const p=pessoas[V.pid];if(!p||!V.ses)return;clearTimeout(sesTm);sesTm=setTimeout(()=>{p.andamento=JSON.parse(JSON.stringify(V.ses));salvar('pessoas',p)},1200)}
+function limpaAndamento(p){clearTimeout(sesTm);try{localStorage.removeItem(LS+'-ses')}catch(e){}if(p&&p.andamento){delete p.andamento;salvar('pessoas',p)}}
 function descanso(p,pad){if(pad==='iso')return 120;if(pad==='bal')return 30;if(faixa(p)==='crianca'||pad==='jump')return 60;return 90}
 let R=null, rTm=null, aud=null;
 function bip(n){try{aud=aud||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=aud.createOscillator(),g=aud.createGain();o.frequency.value=880;o.connect(g);g.connect(aud.destination);const t=aud.currentTime+i*0.25;g.gain.setValueAtTime(0.25,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.18);o.start(t);o.stop(t+0.2)}}catch(e){}try{navigator.vibrate?.(n>1?[200,100,200]:150)}catch(e){}}
@@ -575,7 +603,7 @@ function concluir(){
   const res=s.itens.map(it=>({ex:it.ex,msg:ajustar(p,it)||'Não registrado: mantém'}));
   const maxDor=Math.max(0,...s.itens.flatMap(it=>it.sets.map(x=>+(x.dor||0))));
   if(maxDor>0) p.checarDor={data:s.data,pads:s.itens.filter(it=>it.sets.some(x=>+(x.dor||0)>0)).map(it=>it.pad)};
-  s.res=res; salvar('sessoes',s); salvar('pessoas',p);
+  s.res=res; delete p.andamento; clearTimeout(sesTm); salvar('sessoes',s); salvar('pessoas',p);
   try{localStorage.removeItem(LS+'-ses')}catch(e){}
   V.ses=null;
   $('#htitle').textContent='Treino concluído!';
@@ -588,7 +616,7 @@ function parar(){
   R=null;descRender();
   const p=pessoas[V.pid], s=V.ses;
   if(s&&s.itens.some(it=>it.sets.some(x=>x.reps!==''))){s.abortada=true;salvar('sessoes',s)}
-  V.ses=null;try{localStorage.removeItem(LS+'-ses')}catch(e){}
+  V.ses=null;limpaAndamento(p);
   $('#htitle').textContent='Treino interrompido';$('#hsub').textContent=p.nome;
   app.innerHTML='<div class="note alert"><b>Pare o exercício e sente-se.</b><p>Dor no peito, falta de ar fora do normal, tontura forte, desmaio ou dor aguda: procure atendimento. Em emergência ligue <b>192</b> (SAMU).</p><p>Dor articular forte ou diferente do habitual: descanse e só volte a treinar essa região sem dor. Se persistir, procure um profissional.</p></div><button class="pri" data-a="home">Voltar ao início</button>';
 }
@@ -636,6 +664,7 @@ document.addEventListener('click',e=>{
   else if(a==='treino'||a==='treinar') ir('treino',{pid:id,ses:V.ses&&V.ses.pid===id?V.ses:null});
   else if(a==='hist') ir('hist',{pid:id});
   else if(a==='lib') ir('lib',{});
+  else if(a==='descarta'){if(b.dataset.c){limpaAndamento(pessoas[V.pid]);ir('home',{ses:null})}else{b.dataset.c=1;b.textContent='Toque de novo para descartar'}}
   else if(a==='gps') gpsIniciar(id);
   else if(a==='gpspausa') gpsPausa();
   else if(a==='gpsfim') gpsFim(true);
@@ -749,7 +778,7 @@ function telaLogin(msg,emailEnviado){
     };
   }
 }
-async function sair(){await sb.auth.signOut();usuario=null;pessoas={};sessoes={};lsSave();telaLogin()}
+async function sair(){await reenviar();if(Object.keys(pend()).length){toast('Ainda há dados não enviados ao servidor. Conecte-se à internet antes de sair.');return}await sb.auth.signOut();usuario=null;pessoas={};sessoes={};lsSave();telaLogin()}
 lsLoad();
 try{const r=JSON.parse(localStorage.getItem(LS+'-ses')||'null');if(r&&r.data===hoje())V={tela:'treino',pid:r.pid,ses:r,parq:null}}catch(e){}
 try{G=JSON.parse(localStorage.getItem(GK)||'null');if(G)V={tela:'gps',pid:G.pid,ses:null,parq:null}}catch(e){G=null}
