@@ -28,6 +28,11 @@ drop policy if exists "familia grava" on public.registros;
 create policy "familia le" on public.registros for select to authenticated using (public.eh_membro());
 create policy "familia grava" on public.registros for all to authenticated using (public.eh_membro()) with check (public.eh_membro());
 
+-- Permissões de acesso pela API (projetos novos do Supabase não liberam sozinhos)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.registros to authenticated;
+grant execute on function public.eh_membro() to authenticated;
+
 -- Troque pelos e-mails da casa e rode de novo esta parte quando quiser incluir alguém
 insert into public.membros (email) values
   ('seu-email@exemplo.com')
