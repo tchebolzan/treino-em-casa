@@ -16,6 +16,7 @@
     sofa: x => `<rect x="${x}" y="84" width="52" height="${F - 84}" rx="6" class="obj"/><rect x="${x}" y="50" width="16" height="${F - 50}" rx="6" class="obj"/>`,
     caixa: (x1, x2, y) => `<rect x="${x1}" y="${y}" width="${x2 - x1}" height="${F - y}" rx="3" class="obj"/>`,
     barra: (x1, x2, y) => `<rect x="${x1}" y="${y - 2}" width="${x2 - x1}" height="4" rx="2" class="obj"/><rect x="${x1}" y="-20" width="4" height="${y + 20}" class="obj"/><rect x="${x2 - 4}" y="-20" width="4" height="${y + 20}" class="obj"/>`,
+    banco: (x1, x2, y) => `<rect x="${x1}" y="${y}" width="${x2 - x1}" height="8" rx="3" class="obj"/><rect x="${x1 + 8}" y="${y}" width="6" height="${F - y}" class="obj"/><rect x="${x2 - 14}" y="${y}" width="6" height="${F - y}" class="obj"/>`,
     estaca: x => `<rect x="${x - 2}" y="54" width="5" height="${F - 54}" class="obj"/><circle cx="${x}" cy="52" r="5" class="obj"/>`,
     porta: x => `<rect x="${x}" y="-20" width="10" height="${F + 20}" class="obj"/><circle cx="${x}" cy="78" r="3" class="obj"/>`
   };
@@ -71,7 +72,7 @@
     A.back.forEach((l, i) => { g += linha(l, B.back[i], 'tras', d) });
     A.segs.forEach((l, i) => { g += linha(l, B.segs[i], 'corpo', d) });
     g += `<circle r="9" class="cab" cx="${r1(A.head[0])}" cy="${r1(A.head[1])}">${anh('x')}${anh('y')}</circle>`;
-    if (ex.hal) A.maos.forEach((m, i) => { const n = B.maos[i]; g += linha([[m[0] - 8, m[1]], [m[0] + 8, m[1]]], [[n[0] - 8, n[1]], [n[0] + 8, n[1]]], 'hal', d) });
+    if (ex.hal) A.maos.slice(-1).forEach((m) => { const n = B.maos[B.maos.length - 1]; g += linha([[m[0] - 8, m[1]], [m[0] + 8, m[1]]], [[n[0] - 8, n[1]], [n[0] + 8, n[1]]], 'hal', d) });
     if (ex.fecha) g += `<line class="olho" x1="${r1(A.head[0]) + 2}" y1="${r1(A.head[1]) - 1}" x2="${r1(A.head[0]) + 7}" y2="${r1(A.head[1]) - 1}"/>`;
     return g + '</svg>';
   }
@@ -235,6 +236,19 @@
     c3t: { a: { h: [106, 94], s: [150, 82], w: [150, F], w2: [152, F], f: [55, 123], eb: 'u', eb2: 'u' }, b: { h: [106, 94], s: [150, 82], w: [150, F], w2: [144, 90], f: [55, 123], eb: 'u', eb2: 'd' },
       passos: ['Fique em prancha alta: mãos no chão abaixo dos ombros, pernas esticadas, pés um pouco afastados.', 'Tire uma mão do chão e toque o ombro oposto.', 'Volte a mão e troque de lado, sem balançar o quadril.', 'Continue alternando pelo tempo indicado.'],
       cuidado: 'Quanto mais afastados os pés, mais fácil. O quadril fica parado.' },
+    // COM BANCO
+    bh: { hal: 1, cena: P.banco(36, 130, 84), a: { h: [102, 77], s: [60, 77], w: [62, 34], f: [134, F], eb: 'd', kb: 'u' }, b: { h: [102, 77], s: [60, 77], w: [76, 62], f: [134, F], eb: 'd', kb: 'u' },
+      passos: ['Deite de costas no banco, pés firmes no chão, um halter em cada mão.', 'Comece com os braços esticados acima do peito.', 'Desça os halteres devagar até a altura do peito, cotovelos a 45° do corpo.', 'Empurre de volta para cima.'],
+      cuidado: 'O banco precisa ser firme e não balançar. Com dor no ombro, desça só até onde não doer.' },
+    r0b: { hal: 1, cena: P.banco(56, 146, 84), a: { h: [88, 60], s: [130, 56], w: [128, 100], w2: [134, 84], f: [96, F], f2: [64, 82], eb: 'u', eb2: 'f', kb2: 'd' }, b: { h: [88, 60], s: [130, 56], w: [102, 58], w2: [134, 84], f: [96, F], f2: [64, 82], eb: 'u', eb2: 'f', kb2: 'd' },
+      passos: ['Apoie um joelho e a mão do mesmo lado no banco; o outro pé fica no chão.', 'Costas retas e paralelas ao chão, halter pendurado na outra mão.', 'Puxe o halter em direção ao quadril, cotovelo rente ao corpo.', 'Desça devagar. Faça todas de um lado e depois troque.'],
+      cuidado: 'Não gire o tronco para puxar; quem trabalha é a costa, não o impulso.' },
+    s1b: { cena: P.banco(126, 206, 100), a: { h: [118, 64], s: [120, 22], w: [124, 66], f: [150, 100], f2: [112, F], eb: 'd', kb: 'f', kb2: 'f' }, b: { h: [150, 42], s: [151, 2], w: [154, 44], f: [152, 100], f2: [138, 90], eb: 'd', kb: 'f', kb2: 'f' },
+      passos: ['De frente para um banco firme ou degrau, apoie o pé inteiro em cima.', 'Suba empurrando com a perna de cima, sem dar impulso com a de baixo.', 'Fique em pé no banco e desça devagar com a mesma perna.', 'Faça todas de um lado e depois troque.'],
+      cuidado: 'Comece com um degrau baixo e segure numa parede se precisar. Com halteres fica mais difícil.' },
+    h3b: { hal: 1, cena: P.banco(10, 66, 84), a: { h: [98, 116], s: [64, 90], w: [100, 110], f: [142, F], eb: 'd', kb: 'u' }, b: { h: [106, 88], s: [66, 86], w: [106, 81], f: [142, F], eb: 'd', kb: 'u' },
+      passos: ['Sente no chão de costas para o banco e apoie a parte de cima das costas na borda.', 'Coloque um halter (ou galão) sobre o quadril e segure com as mãos.', 'Suba o quadril até o tronco ficar alinhado com as coxas, contraindo os glúteos.', 'Desça devagar sem sentar no chão.'],
+      cuidado: 'Proteja o osso do quadril com uma toalha dobrada embaixo do peso.' },
   };
 
   window.EXERCICIOS = X;
