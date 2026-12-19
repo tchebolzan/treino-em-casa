@@ -208,12 +208,14 @@ function semanas(p){return Math.floor(diasEntre(p.inicio||hoje(),hoje())/7)}
 function params(p,pad){
   const f=faixa(p), novato=p.exp==='iniciante'&&semanas(p)<4;
   const seg=PADROES[pad].seg||null;
-  let r={min:6,max:12,maxSets:3,rir:'1 a 3',rirMin:1};
-  if(f==='crianca') r={min:6,max:12,maxSets:2,rir:'3 ou mais',rirMin:3};
-  if(f==='idoso') r={min:10,max:15,maxSets:3,rir:'2 a 3',rirMin:2};
-  if(f==='fragil') r={min:8,max:12,maxSets:3,rir:'3 ou mais',rirMin:3};
-  if(novato&&f!=='crianca'){r.maxSets=Math.min(r.maxSets,2);r.rir='3 ou mais';r.rirMin=3}
-  r.seg={core:[15,45],coreg:[15,45],bal:[10,30],iso:[30,120],jump:[20,40]};
+  // Faixas: ACSM 2026 (2-3 séries, 8-12 rep), iniciantes 10-15 rep (NSCA), crianças 1-3 séries de 8-15 (Lloyd 2014), idosos 10-15 (NSCA 2019)
+  const inter=p.exp==='intermediario';
+  let r={min:inter?8:10,max:inter?12:15,startSets:inter?3:2,maxSets:inter?4:3,rir:'1 a 3',rirMin:1};
+  if(f==='crianca') r={min:8,max:15,startSets:2,maxSets:3,rir:'3 ou mais',rirMin:3};
+  if(f==='idoso') r={min:10,max:15,startSets:2,maxSets:3,rir:'2 a 3',rirMin:2};
+  if(f==='fragil') r={min:8,max:12,startSets:2,maxSets:3,rir:'3 ou mais',rirMin:3};
+  if(novato&&f!=='crianca'){r.maxSets=Math.min(r.maxSets,inter?3:2);r.rir='3 ou mais';r.rirMin=3}
+  r.seg={core:[20,60],coreg:[20,45],bal:[15,30],iso:[30,120],jump:[20,40]};
   return r;
 }
 function padroesDe(p){
@@ -245,7 +247,7 @@ function estado(p,pad){
   const pr=params(p,pad), seg=lad[idx]?.seg;
   const [smin,smax]=pr.seg[pad]||[15,45];
   const min=seg?smin:pr.min, max=seg?smax:pr.max;
-  let sets=st.sets||(p.exp==='intermediario'&&faixa(p)==='adulto'?2:1);
+  let sets=Math.max(st.sets||0,pr.startSets);
   if(pad==='iso') sets=Math.max(sets,4);
   if(pad==='bal'||pad==='jump') sets=Math.max(sets,2);
   sets=Math.min(sets,pad==='iso'?4:pr.maxSets);
