@@ -16,6 +16,7 @@
     sofa: x => `<rect x="${x}" y="84" width="52" height="${F - 84}" rx="6" class="obj"/><rect x="${x}" y="50" width="16" height="${F - 50}" rx="6" class="obj"/>`,
     caixa: (x1, x2, y) => `<rect x="${x1}" y="${y}" width="${x2 - x1}" height="${F - y}" rx="3" class="obj"/>`,
     barra: (x1, x2, y) => `<rect x="${x1}" y="${y - 2}" width="${x2 - x1}" height="4" rx="2" class="obj"/><rect x="${x1}" y="-20" width="4" height="${y + 20}" class="obj"/><rect x="${x2 - 4}" y="-20" width="4" height="${y + 20}" class="obj"/>`,
+    estaca: x => `<rect x="${x - 2}" y="54" width="5" height="${F - 54}" class="obj"/><circle cx="${x}" cy="52" r="5" class="obj"/>`,
     porta: x => `<rect x="${x}" y="-20" width="10" height="${F + 20}" class="obj"/><circle cx="${x}" cy="78" r="3" class="obj"/>`
   };
 
@@ -41,7 +42,8 @@
     const h = p.h, s = p.s, ts = sub(s, h), tl = len(ts) || 1;
     const head = [s[0] + ts[0] / tl * 13 + (p.hd || [0, 0])[0], s[1] + ts[1] / tl * 13 + (p.hd || [0, 0])[1]];
     const out = { head, s, h, segs: [] };
-    const arm = (w, side) => { const W = reach(s, w, C.ua + C.fa - 0.01); const e = ik(s, W, C.ua, C.fa, side); return [[s, e], [e, W]]; };
+    out.maos = [];
+    const arm = (w, side) => { const W = reach(s, w, C.ua + C.fa - 0.01); const e = ik(s, W, C.ua, C.fa, side); out.maos.push(W); return [[s, e], [e, W]]; };
     const leg = (f, side) => { const Ft = reach(h, f, C.th + C.sh - 0.01); const k = ik(h, Ft, C.th, C.sh, side); return [[h, k], [k, Ft]]; };
     out.back = [];
     if (p.w2) out.back.push(...arm(p.w2, p.eb2 || p.eb || 'd'));
@@ -69,6 +71,7 @@
     A.back.forEach((l, i) => { g += linha(l, B.back[i], 'tras', d) });
     A.segs.forEach((l, i) => { g += linha(l, B.segs[i], 'corpo', d) });
     g += `<circle r="9" class="cab" cx="${r1(A.head[0])}" cy="${r1(A.head[1])}">${anh('x')}${anh('y')}</circle>`;
+    if (ex.hal) A.maos.forEach((m, i) => { const n = B.maos[i]; g += linha([[m[0] - 8, m[1]], [m[0] + 8, m[1]]], [[n[0] - 8, n[1]], [n[0] + 8, n[1]]], 'hal', d) });
     if (ex.fecha) g += `<line class="olho" x1="${r1(A.head[0]) + 2}" y1="${r1(A.head[1]) - 1}" x2="${r1(A.head[0]) + 7}" y2="${r1(A.head[1]) - 1}"/>`;
     return g + '</svg>';
   }
@@ -205,7 +208,33 @@
       cuidado: 'Aterrisse na ponta dos pés, com os joelhos levemente dobrados.' },
     j1: { dur: 1.2, a: { h: [104, 92], s: [122, 54], w: [98, 82], f: [124, F], eb: 'd', kb: 'f' }, b: { h: [121, 50], s: [123, 8], w: [140, -18], f: [123, 108], eb: 'd', kb: 'f' },
       passos: ['Pés na largura do quadril, agache um pouco levando os braços para trás.', 'Salte para cima balançando os braços.', 'Aterrisse suave na ponta dos pés, dobrando os joelhos para amortecer.', 'Pare um instante e repita.'],
-      cuidado: 'A aterrissagem deve ser silenciosa; joelhos alinhados com os pés.' }
+      cuidado: 'A aterrissagem deve ser silenciosa; joelhos alinhados com os pés.' },
+
+    // COM HALTERES OU EQUIPAMENTO CASEIRO
+    p2h: { hal: 1, a: { h: [122, 119], s: [80, 118], w: [82, 76], f: [152, F], eb: 'd', kb: 'u' }, b: { h: [122, 119], s: [80, 118], w: [98, 100], f: [152, F], eb: 'd', kb: 'u' },
+      passos: ['Deite de costas no chão, joelhos dobrados, um halter (ou garrafa com areia) em cada mão.', 'Comece com os braços esticados para o teto, acima do peito.', 'Desça os halteres até os braços encostarem no chão, cotovelos a 45° do corpo.', 'Empurre de volta para cima.'],
+      cuidado: 'O chão limita a descida e protege o ombro. Quando chegar ao topo da faixa, aumente o peso.' },
+    r0h: { hal: 1, a: { h: [112, 72], s: [142, 42], w: [143, 86], f: [122, F], eb: 'u', kb: 'f' }, b: { h: [112, 72], s: [142, 42], w: [124, 66], f: [122, F], eb: 'u', kb: 'f' },
+      passos: ['Em pé com um halter em cada mão, joelhos levemente dobrados.', 'Incline o tronco à frente (cerca de 45°) com a coluna reta, braços pendurados.', 'Puxe os halteres em direção ao quadril, levando os cotovelos para trás e juntando as escápulas.', 'Desça devagar até esticar os braços.'],
+      cuidado: 'Coluna reta o tempo todo; com dor lombar, apoie uma mão numa cadeira e faça um braço por vez.' },
+    s1h: { hal: 1, a: { h: [121, 66], s: [122, 24], w: [134, 44], f: [126, F], eb: 'd', kb: 'f' }, b: { h: [100, 96], s: [118, 58], w: [132, 74], f: [126, F], eb: 'd', kb: 'f' },
+      passos: ['Segure um halter (ou galão de água) na vertical, encostado no peito.', 'Pés na largura dos ombros, pontas levemente para fora.', 'Agache levando o quadril para trás e para baixo, peito aberto, cotovelos por dentro dos joelhos.', 'Suba empurrando o chão.'],
+      cuidado: 'Joelhos na direção dos pés. Quando chegar ao topo da faixa, aumente o peso.' },
+    h1h: { hal: 1, a: { h: [120, 66], s: [121, 24], w: [124, 68], f: [122, F], eb: 'd', kb: 'f' }, b: { h: [106, 66], s: [146, 52], w: [146, 94], f: [122, F], eb: 'd', kb: 'f' },
+      passos: ['Em pé com um halter em cada mão na frente das coxas, joelhos levemente dobrados.', 'Leve o quadril para trás, deslizando os halteres rente às pernas, coluna reta.', 'Desça até sentir alongar a parte de trás da coxa (mais ou menos no joelho).', 'Volte empurrando o quadril para a frente e contraindo os glúteos.'],
+      cuidado: 'Não arredonde as costas. Com dor lombar, comece sem peso.' },
+    o0: { hal: 1, cena: P.cadeira(62, 1), a: { h: [92, 86], s: [94, 44], w: [106, 38], f: [126, F], eb: 'd', kb: 'u' }, b: { h: [92, 86], s: [94, 44], w: [98, 2], f: [126, F], eb: 'd', kb: 'u' },
+      passos: ['Sente numa cadeira firme, costas apoiadas, um halter em cada mão na altura dos ombros.', 'Palmas para a frente, cotovelos um pouco à frente do corpo.', 'Empurre os halteres para cima até quase esticar os braços.', 'Desça devagar até a altura das orelhas.'],
+      cuidado: 'Com dor no ombro, faça só até onde não doer ou troque por flexão inclinada.' },
+    o1: { hal: 1, a: { h: [120, 66], s: [121, 24], w: [132, 18], f: [122, F], eb: 'd' }, b: { h: [120, 66], s: [121, 24], w: [125, -18], f: [122, F], eb: 'd' },
+      passos: ['Em pé, pés na largura do quadril, halteres na altura dos ombros.', 'Contraia barriga e glúteos para não arquear a lombar.', 'Empurre os halteres para cima até quase esticar os braços.', 'Desça devagar até a altura das orelhas.'],
+      cuidado: 'Se a lombar arquear, volte para a versão sentada.' },
+    r1c: { cena: P.estaca(92), a: { h: [136, 110], s: [94, 98], w: [93, 55], f: [182, F], eb: 'd', kb: 'u' }, b: { h: [134, 96], s: [92, 76], w: [93, 55], f: [182, F], eb: 'd', kb: 'u' },
+      passos: ['Coloque duas cadeiras pesadas de costas uma para a outra e apoie um cabo de vassoura firme (ou cano grosso) sobre os encostos.', 'Deite embaixo, segure o cabo com as mãos na largura dos ombros, joelhos dobrados.', 'Puxe o peito até o cabo, corpo reto dos ombros aos joelhos.', 'Desça devagar até esticar os braços.'],
+      cuidado: 'Teste antes: o cabo precisa aguentar seu peso e as cadeiras não podem deslizar. Use só cabo de madeira maciça ou metal.' },
+    c3t: { a: { h: [106, 94], s: [150, 82], w: [150, F], w2: [152, F], f: [55, 123], eb: 'u', eb2: 'u' }, b: { h: [106, 94], s: [150, 82], w: [150, F], w2: [144, 90], f: [55, 123], eb: 'u', eb2: 'd' },
+      passos: ['Fique em prancha alta: mãos no chão abaixo dos ombros, pernas esticadas, pés um pouco afastados.', 'Tire uma mão do chão e toque o ombro oposto.', 'Volte a mão e troque de lado, sem balançar o quadril.', 'Continue alternando pelo tempo indicado.'],
+      cuidado: 'Quanto mais afastados os pés, mais fácil. O quadril fica parado.' },
   };
 
   window.EXERCICIOS = X;
