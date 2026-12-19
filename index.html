@@ -272,7 +272,7 @@ function comoFazer(id,nome,aberto){
 function idDe(pad,nome){return (PADROES[pad].passos.find(s=>s.n===nome)||{}).id}
 /* ---------- estado da tela ---------- */
 let V={tela:'home',pid:null,ses:null,parq:null};
-function ir(tela,extra){V={...V,tela,...extra};render();window.scrollTo(0,0)}
+function ir(tela,extra){if(tela!=='gps'&&V.tela==='gps'&&gWatch!==null){gParar()}V={...V,tela,...extra};render();window.scrollTo(0,0)}
 
 /* ---------- telas ---------- */
 function statusParq(p){
@@ -338,6 +338,8 @@ function homePessoal(){
     '<div class="card"><span class="mut">Treinos de força</span><div class="big">'+w.n+' <span style="font-size:18px">de '+w.meta+'</span></div><div class="meter"><i style="width:'+Math.min(100,w.n/w.meta*100)+'%"></i></div><span class="mut">últimos 7 dias</span></div>'+
     '<div class="card"><span class="mut">Atividade física</span><div class="big">'+m.conta+' <span style="font-size:18px">de '+m.meta+' min</span></div><div class="meter atv"><i style="width:'+Math.min(100,m.conta/m.meta*100)+'%"></i></div><span class="mut">meta da OMS'+(m.leve?' · mais '+m.leve+' min leves':'')+'</span></div></div>';
   // registrar atividade
+  h+='<h2>Medir com o GPS</h2><div class="card"><p style="margin-top:0">Aperte iniciar e leve o celular com você. O app mede tempo, distância e ritmo e salva sozinho quando você encerrar.</p><div class="row">'+
+    [['caminhada','Iniciar caminhada'],['corrida','Iniciar corrida'],['bicicleta','Iniciar pedalada']].map(([v,t],i)=>'<button class="'+(i?'':'hot')+'" data-a="gps" data-id="'+v+'">'+t+'</button>').join('')+'</div></div>';
   h+='<h2>Registrar atividade</h2><form class="card" id="fa">'+
     '<label>O que você fez?</label>'+chips('atv',ATIV,'caminhada','radio')+
     '<div class="grid" style="margin-top:4px"><div><label for="a-min">Minutos</label><input id="a-min" type="number" inputmode="numeric" min="1" max="600" required placeholder="30"></div>'+
@@ -526,7 +528,7 @@ function hist(){
   const re=p.teste&&diasEntre(p.teste,hoje())>=42;
   let h=re?'<div class="note"><b>Já faz 6 semanas do último teste de nível.</b> Refaça para recalibrar. <button data-a="teste" data-id="'+p.id+'">Refazer teste</button></div>':'';
   h+='<h2>Nível atual</h2><table><tbody>'+padroesDe(p).map(pad=>{const e=estado(p,pad);return '<tr><td>'+PADROES[pad].nome+'</td><td><b>'+esc(e.passo.n)+'</b><br><span class="mut">degrau '+(e.idx+1)+' de '+e.lad.length+' · '+e.sets+'x '+e.alvo+(e.seg?' s':' rep.')+'</span></td></tr>'}).join('')+'</tbody></table>';
-  h+='<h2>Sessões</h2>'+(l.length?'<table class="stack"><thead><tr><th>Data</th><th>O que fez</th></tr></thead><tbody>'+l.map(s=>'<tr><td>'+fmtData(s.data)+(s.abortada?'<br><span class="tag bad">interrompido</span>':'')+'</td><td>'+(s.tipo==='atividade'?'<b>'+nomeAtv(s.atv)+'</b> · '+esc(s.min)+' min · '+esc(s.int):s.itens.map(it=>esc(it.ex)+': '+it.sets.filter(x=>x.reps!=='').map(x=>esc(x.reps)).join(' / ')).join('<br>'))+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">Nenhum treino ainda.</p>');
+  h+='<h2>Sessões</h2>'+(l.length?'<table class="stack"><thead><tr><th>Data</th><th>O que fez</th></tr></thead><tbody>'+l.map(s=>'<tr><td>'+fmtData(s.data)+(s.abortada?'<br><span class="tag bad">interrompido</span>':'')+'</td><td>'+(s.tipo==='atividade'?'<b>'+nomeAtv(s.atv)+'</b> · '+esc(s.min)+' min'+(s.km?' · '+esc(s.km)+' km':'')+' · '+esc(s.int):s.itens.map(it=>esc(it.ex)+': '+it.sets.filter(x=>x.reps!=='').map(x=>esc(x.reps)).join(' / ')).join('<br>'))+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">Nenhum treino ainda.</p>');
   h+='<p><button class="pri" data-a="home">Voltar</button></p>';
   app.innerHTML=h;
 }
@@ -542,8 +544,8 @@ function lib(){
 }
 function render(){
   const t=V.tela;
-  if(t!=='home'&&V.pid&&!pessoas[V.pid]&&t!=='perfil') V.tela='home';
-  ({home,perfil,parq,teste,treino,hist,lib}[V.tela]||home)();
+  if(t!=='home'&&t!=='gps'&&t!=='lib'&&V.pid&&!pessoas[V.pid]&&t!=='perfil') V.tela='home';
+  ({home,perfil,parq,teste,treino,hist,lib,gps:telaGps}[V.tela]||home)();
 }
 
 /* ---------- ações ---------- */
@@ -561,6 +563,10 @@ app.addEventListener('click',e=>{
   else if(a==='treino'||a==='treinar') ir('treino',{pid:id,ses:V.ses&&V.ses.pid===id?V.ses:null});
   else if(a==='hist') ir('hist',{pid:id});
   else if(a==='lib') ir('lib',{});
+  else if(a==='gps') gpsIniciar(id);
+  else if(a==='gpspausa') gpsPausa();
+  else if(a==='gpsfim') gpsFim(true);
+  else if(a==='gpsdesc'){if(b.dataset.c){gpsFim(false)}else{b.dataset.c=1;b.textContent='Toque de novo para descartar'}}
   else if(a==='claim'){const p=pessoas[id];p.email=meuEmail();salvar('pessoas',p);render()}
   else if(a==='desc') timer(faixa(pessoas[V.pid])==='crianca'?60:90);
   else if(a==='t30') tLeft+=30;
@@ -575,6 +581,73 @@ app.addEventListener('click',e=>{
   }
 });
 
+/* ---------- atividade com GPS ---------- */
+const GK=LS+'-gps';
+let G=null, gWatch=null, gTick=null, gLock=null;
+function gSave(){try{G?localStorage.setItem(GK,JSON.stringify(G)):localStorage.removeItem(GK)}catch(e){}}
+function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lon-a.lon)*r;const x=Math.sin(dl/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function gTempo(){if(!G)return 0;return G.acum+(G.pausado?0:Date.now()-G.desde)}
+function fmtT(ms){const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s2=t%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s2).padStart(2,'0')}
+function intensidade(atv,kmh){
+  if(atv==='bicicleta') return kmh<12?'leve':kmh<20?'moderada':'vigorosa';
+  if(atv==='corrida') return kmh<6?'moderada':'vigorosa';
+  return kmh<3.5?'leve':kmh<6.5?'moderada':'vigorosa';
+}
+async function gAcordar(){try{if('wakeLock' in navigator&&!gLock){gLock=await navigator.wakeLock.request('screen');gLock.addEventListener('release',()=>{gLock=null})}}catch(e){}}
+function gOuvir(){
+  if(gWatch!==null||!navigator.geolocation) return;
+  gWatch=navigator.geolocation.watchPosition(pos=>{
+    if(!G||G.pausado) return;
+    const c=pos.coords, pt={lat:c.latitude,lon:c.longitude,t:pos.timestamp};
+    G.sinal=Math.round(c.accuracy);G.erro=null;
+    if(c.accuracy>35){telaGpsAtualiza();return}
+    if(G.ult){const d=dist(G.ult,pt),dt=(pt.t-G.ult.t)/1000;
+      if(dt>0&&d/dt>(G.atv==='bicicleta'?20:9)){G.ult=pt;return} // salto do GPS
+      if(d>=4) {G.m+=d;G.ult=pt}
+    } else G.ult=pt;
+    gSave();telaGpsAtualiza();
+  },err=>{G&&(G.erro=err.code===1?'O celular não deu permissão de localização. Libere a localização para este site nas configurações do navegador.':'Sem sinal de GPS. Vá para um lugar aberto.');telaGpsAtualiza()},{enableHighAccuracy:true,maximumAge:2000,timeout:20000});
+}
+function gParar(){if(gWatch!==null){navigator.geolocation.clearWatch(gWatch);gWatch=null}clearInterval(gTick);gTick=null;try{gLock?.release()}catch(e){}gLock=null}
+function gpsIniciar(atv){
+  const p=meuPerfil()||pessoas[V.pid]; if(!p) return;
+  if(!navigator.geolocation){aviso('Este navegador não oferece GPS. Registre a atividade manualmente.');return}
+  G={pid:p.id,atv,inicio:Date.now(),desde:Date.now(),acum:0,pausado:false,m:0,ult:null,data:hoje()};
+  gSave();ir('gps',{});
+}
+function gpsPausa(){if(!G)return;if(G.pausado){G.pausado=false;G.desde=Date.now();G.ult=null}else{G.acum+=Date.now()-G.desde;G.pausado=true}gSave();telaGps()}
+function gpsFim(salvarAtv){
+  if(!G) return ir('home',{});
+  const ms=gTempo(), min=Math.max(1,Math.round(ms/60000)), km=Math.round(G.m/10)/100, kmh=ms>0?G.m/1000/(ms/3600000):0;
+  const reg={id:uid(),pid:G.pid,tipo:'atividade',atv:G.atv,min,km,int:intensidade(G.atv,kmh),data:G.data,gps:true};
+  gParar();G=null;gSave();
+  if(!salvarAtv||ms<60000){ir('home',{});if(salvarAtv)aviso('Atividade com menos de 1 minuto: não foi salva.');return}
+  salvar('sessoes',reg);
+  ir('home',{});
+  aviso('Salvo: '+nomeAtv(reg.atv)+' de '+min+' min'+(km?' e '+String(km).replace('.',',')+' km':'')+', intensidade '+reg.int+'.');
+}
+function telaGps(){
+  if(!G) return ir('home',{});
+  $('#htitle').textContent=nomeAtv(G.atv)+(G.pausado?' pausada':' em andamento');
+  $('#hsub').textContent='Mantenha o app aberto. A tela fica ligada enquanto você se exercita.';
+  app.innerHTML='<div class="card" style="text-align:center"><div class="mut">Tempo</div><div id="g-t" class="big" style="font-size:64px;margin:6px 0 14px">0:00</div>'+
+    '<div class="grid" style="grid-template-columns:1fr 1fr"><div><div class="mut">Distância</div><div id="g-d" class="big">0,00 km</div></div><div><div class="mut">Ritmo</div><div id="g-r" class="big">–</div></div></div>'+
+    '<p id="g-s" class="mut"></p></div>'+
+    '<div class="row" style="margin:18px 0;justify-content:center"><button class="hot" data-a="gpsfim">Encerrar e salvar</button><button data-a="gpspausa">'+(G.pausado?'Continuar':'Pausar')+'</button></div>'+
+    '<p style="text-align:center"><button class="ghost" data-a="gpsdesc">Descartar</button></p>'+
+    '<div class="note mut">Se a tela apagar ou você trocar de app, a medição de distância pode parar. O tempo continua contando e a distância volta quando você abrir o app de novo.</div>';
+  gOuvir();gAcordar();clearInterval(gTick);gTick=setInterval(telaGpsAtualiza,1000);telaGpsAtualiza();
+}
+function telaGpsAtualiza(){
+  if(!G||V.tela!=='gps')return;
+  const ms=gTempo(),km=G.m/1000;
+  const t=$('#g-t');if(!t)return;
+  t.textContent=fmtT(ms);
+  $('#g-d').textContent=km.toFixed(2).replace('.',',')+' km';
+  $('#g-r').textContent=G.atv==='bicicleta'?(km>0.05?(km/(ms/3600000)).toFixed(1).replace('.',',')+' km/h':'–'):(km>0.05&&ms/km<3600000?fmtT(ms/km).replace(/:(\d\d)$/,"'$1")+' /km':'–');
+  $('#g-s').textContent=G.erro?G.erro:G.sinal?(G.sinal>35?'Sinal de GPS fraco ('+G.sinal+' m). Esperando melhorar…':'GPS ok (precisão de '+G.sinal+' m)'):'Procurando sinal de GPS…';
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&V.tela==='gps'){gAcordar();if(G.ult)G.ult=null}});
 /* ---------- início ---------- */
 function telaLogin(msg){
   $('#htitle').textContent='Entrar';
@@ -591,6 +664,7 @@ function telaLogin(msg){
 async function sair(){await sb.auth.signOut();usuario=null;pessoas={};sessoes={};lsSave();telaLogin()}
 lsLoad();
 try{const r=JSON.parse(localStorage.getItem(LS+'-ses')||'null');if(r&&r.data===hoje())V={tela:'treino',pid:r.pid,ses:r,parq:null}}catch(e){}
+try{G=JSON.parse(localStorage.getItem(GK)||'null');if(G)V={tela:'gps',pid:G.pid,ses:null,parq:null}}catch(e){G=null}
 if(!CFG.url||!window.supabase){setSync('Modo local (sem servidor)');render()}
 else{
   sb=window.supabase.createClient(CFG.url,CFG.key);
