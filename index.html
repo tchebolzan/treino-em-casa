@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treino em casa</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8461e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141414);--ink:light-dark(#1b1b1b,#f3f1ec);--soft:light-dark(#f4f1ea,#232220);--line:light-dark(#e2ddd2,#34322e);--main:#e8461e;--main-ink:#fff;--acc:#ffcc33;--mut:light-dark(#6b665c,#a8a296);--ok:#1f8a4c;--bad:#c62828}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--main);color:var(--main-ink);padding:18px 16px 22px}
+header .in,main{max-width:860px;margin:0 auto}
+header h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:4px 0 6px;font-weight:800}
+header p{margin:0;opacity:.92}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.top b{font-weight:800;letter-spacing:.2px}
+main{padding:18px 16px 60px}
+h2{font-size:24px;line-height:1.15;margin:26px 0 10px;font-weight:800}
+h3{font-size:18px;margin:16px 0 6px}
+button,.btn{font:600 16px Archivo,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:12px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.hot{background:var(--main);border-color:var(--main);color:#fff}
+button.ghost{border-color:transparent;background:transparent;text-decoration:underline;padding-inline:6px}
+button.stop{border-color:var(--bad);color:var(--bad)}
+header button{border-color:#fff;color:#fff;background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select{font:16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-weight:600;margin:12px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{margin:0;font-weight:400;display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer}
+.chips input{width:auto;min-height:0}
+.chips label:has(input:checked){border-color:var(--main);background:color-mix(in srgb,var(--main) 12%,transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.card{border:2px solid var(--line);border-radius:18px;padding:16px;background:var(--bg)}
+.person{display:flex;flex-direction:column;gap:10px}
+.av{width:56px;height:56px;border-radius:50%;background:var(--acc);color:#1b1b1b;display:grid;place-items:center;font:800 24px Archivo,sans-serif;flex:none}
+.ph{display:flex;gap:12px;align-items:center}
+.ph b{font-size:20px;display:block;line-height:1.2}
+.mut{color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--soft)}
+.tag.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.tag.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.tag.warn{background:color-mix(in srgb,var(--acc) 40%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.week{display:flex;gap:4px}.week i{width:22px;height:8px;border-radius:4px;background:var(--line)}.week i.on{background:var(--main)}
+.note{background:var(--soft);border-radius:14px;padding:12px 14px;margin:12px 0}
+.note.alert{background:color-mix(in srgb,var(--bad) 12%,var(--bg));border:2px solid var(--bad)}
+.ex{border:2px solid var(--line);border-radius:18px;margin:14px 0;overflow:hidden}
+.ex.done{border-color:var(--ok)}
+.exh{padding:14px 16px;background:var(--soft)}
+.exh b{font-size:19px}
+.exb{padding:8px 16px 16px}
+.set{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:end;padding:8px 0;border-top:1px solid var(--line)}
+.set.pain{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto}
+.set .n{font-weight:800;padding-bottom:10px}
+.set label{margin:0;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{position:sticky;bottom:0;background:var(--ink);color:var(--bg);padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;border-radius:14px 14px 0 0;font-weight:800;font-size:20px}
+.timer button{border-color:var(--bg);color:var(--bg);background:transparent;min-height:40px;padding:6px 12px}
+.ladder{display:flex;flex-direction:column;gap:6px}
+.ladder label{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:0;font-weight:400;cursor:pointer}
+.ladder input{width:auto;min-height:0}
+.ladder label:has(input:checked){border-color:var(--main)}
+.q{border-top:1px solid var(--line);padding:12px 0}
+.q .chips{margin-top:6px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.hidden{display:none}
+.sync{font-size:13px;opacity:.9}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.card,.ex{transition:border-color .2s}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <div class="top"><b>Treino em casa</b><span class="sync" id="sync">Carregando…</span></div>
+  <h1 id="htitle">Quem vai treinar hoje?</h1>
+  <p id="hsub">Treinos com o peso do corpo, ajustados para cada pessoa da casa.</p>
+</div></header>
+<main id="app"><p>Carregando o app…</p></main>
+<footer>O app orienta com base nas diretrizes da OMS, ACSM e NSCA, mas não substitui avaliação de médico ou profissional de educação física. Em emergência ligue 192 (SAMU).</footer>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+/* ---------- conteúdo científico ---------- */
+const PADROES={
+ push:{nome:'Empurrar',musc:'peito, ombros, tríceps',passos:[
+  {id:'p0',n:'Flexão na parede'},{id:'p1',n:'Flexão inclinada na mesa ou bancada',eq:'mesa'},{id:'p2',n:'Flexão de joelhos',prono:1},
+  {id:'p3',n:'Flexão completa',prono:1},{id:'p4',n:'Flexão com pés elevados',prono:1},{id:'p5',n:'Flexão arqueiro',prono:1}]},
+ pull:{nome:'Puxar',musc:'costas, bíceps',passos:[
+  {id:'r0',n:'Remada com toalha presa na porta'},{id:'r1',n:'Remada sob a mesa, joelhos dobrados',eq:'mesa'},
+  {id:'r2',n:'Remada sob a mesa, pernas estendidas',eq:'mesa'},{id:'r3',n:'Barra: descida lenta (negativa)',eq:'barra'},
+  {id:'r4',n:'Barra assistida com elástico',eq:'barra',eq2:'elastico'},{id:'r5',n:'Barra fixa',eq:'barra'}]},
+ squat:{nome:'Agachar',musc:'coxas, glúteos',passos:[
+  {id:'s0',n:'Sentar e levantar da cadeira'},{id:'s1',n:'Agachamento livre'},{id:'s2',n:'Afundo parado (passada)'},
+  {id:'s3',n:'Agachamento búlgaro (pé de trás na cadeira)',joelho:1},{id:'s4',n:'Agachamento numa perna só, com apoio',joelho:1}]},
+ hinge:{nome:'Quadril',musc:'glúteos, posterior da coxa',passos:[
+  {id:'h0',n:'Ponte de glúteo'},{id:'h1',n:'Ponte com pausa de 3 s no alto'},{id:'h2',n:'Ponte numa perna só'},
+  {id:'h3',n:'Elevação de quadril com costas no sofá'},{id:'h4',n:'Stiff numa perna só'}]},
+ core:{nome:'Core',musc:'abdômen, lombar',passos:[
+  {id:'c0',n:'Prancha com joelhos',seg:1,prono:1},{id:'c1',n:'Prancha',seg:1,prono:1},{id:'c2',n:'Dead bug (inseto morto)'},
+  {id:'c3',n:'Prancha lateral',seg:1},{id:'c4',n:'Hollow hold (canoinha)',seg:1}]},
+ coreg:{nome:'Core (gestação)',musc:'abdômen, assoalho pélvico',passos:[
+  {id:'g0',n:'Respiração com ativação do assoalho pélvico, sentada',seg:1},{id:'g1',n:'Bird dog (quatro apoios, braço e perna opostos)'},
+  {id:'g2',n:'Prancha lateral com joelhos',seg:1}]},
+ bal:{nome:'Equilíbrio',musc:'prevenção de quedas',seg:1,passos:[
+  {id:'b0',n:'Em pé, mãos apoiadas na cadeira',seg:1},{id:'b1',n:'Pés juntos, sem apoio (cadeira perto)',seg:1},
+  {id:'b2',n:'Um pé à frente do outro (tandem)',seg:1},{id:'b3',n:'Num pé só (cadeira perto)',seg:1},{id:'b4',n:'Num pé só, olhos fechados (cadeira perto)',seg:1}]},
+ iso:{nome:'Isométrico para pressão',musc:'coxas; ajuda a baixar a pressão',passos:[
+  {id:'i0',n:'Agachamento isométrico na parede',seg:1}]},
+ jump:{nome:'Saltos e brincadeira',musc:'ossos, coordenação',passos:[
+  {id:'j0',n:'Polichinelo ou pular corda',seg:1},{id:'j1',n:'Saltos no lugar com aterrissagem suave',seg:1}]}
+};
+const PARQ=[
+ 'Algum médico já disse que você tem problema no coração ou pressão alta?',
+ 'Sente dor no peito em repouso, no dia a dia ou ao fazer atividade física?',
+ 'Perdeu o equilíbrio por tontura ou perdeu a consciência nos últimos 12 meses?',
+ 'Tem alguma outra doença crônica diagnosticada (além de coração ou pressão)?',
+ 'Toma remédios receitados para alguma doença crônica?',
+ 'Tem (ou teve no último ano) problema em osso, articulação, músculo ou tendão que piora com atividade física?',
+ 'Algum médico já disse que você só deve fazer atividade física com supervisão médica?'];
+const DORES=[['ombro','Ombro'],['punho','Punho'],['lombar','Lombar'],['joelho','Joelho'],['quadril','Quadril']];
+const CONDS=[['hipertensao','Pressão alta (controlada)'],['artrose','Artrose de joelho ou quadril'],['gestacao','Gestação'],['obesidade','Sobrepeso ou obesidade'],['fragil','Idoso com pouca força ou equilíbrio']];
+const EQUIP=[['mesa','Mesa firme'],['cadeira','Cadeira firme'],['barra','Barra fixa de porta'],['elastico','Elástico de resistência']];
+const OBJ=[['saude','Saúde geral'],['forca','Ganhar força e músculo'],['emagrecer','Emagrecer'],['equilibrio','Equilíbrio e autonomia']];
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const diasEntre=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const fmtData=d=>{const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- armazenamento: Supabase, com cópia local ---------- */
+const CFG=window.TREINO_CONFIG||{};
+let sb=null, pessoas={}, sessoes={}, usuario=null;
+const LS='treino-casa-v1';
+function lsLoad(){try{const o=JSON.parse(localStorage.getItem(LS)||'{}');pessoas=o.pessoas||{};sessoes=o.sessoes||{}}catch(e){}}
+function lsSave(){try{localStorage.setItem(LS,JSON.stringify({pessoas,sessoes}))}catch(e){}}
+async function salvar(col,obj){
+  (col==='pessoas'?pessoas:sessoes)[obj.id]=obj; lsSave();
+  if(!sb||!usuario) return;
+  const {error}=await sb.from('registros').upsert({col,id:obj.id,data:obj,atualizado:new Date().toISOString()});
+  setSync(error?'Erro ao salvar: '+error.message:'Sincronizado');
+}
+async function apagar(col,id){
+  delete (col==='pessoas'?pessoas:sessoes)[id]; lsSave();
+  if(sb&&usuario){const {error}=await sb.from('registros').delete().eq('col',col).eq('id',id);if(error)setSync('Erro ao apagar: '+error.message)}
+}
+async function carregar(){
+  if(!sb||!usuario) return;
+  const {data,error}=await sb.from('registros').select('col,id,data');
+  if(error){setSync('Sem conexão: dados deste aparelho');return}
+  const P={},S={};data.forEach(r=>{(r.col==='pessoas'?P:S)[r.id]=r.data});
+  pessoas=P;sessoes=S;lsSave();setSync('Sincronizado');
+  if(V.tela==='home'||V.tela==='hist')render();
+}
+function setSync(t){$('#sync').textContent=t}
+
+/* ---------- regras de prescrição ---------- */
+function faixa(p){
+  const i=+p.idade||30;
+  if(i<18) return 'crianca';
+  if((p.cond||[]).includes('fragil')) return 'fragil';
+  if(i>=65) return 'idoso';
+  return 'adulto';
+}
+function semanas(p){return Math.floor(diasEntre(p.inicio||hoje(),hoje())/7)}
+function params(p,pad){
+  const f=faixa(p), novato=p.exp==='iniciante'&&semanas(p)<4;
+  const seg=PADROES[pad].seg||null;
+  let r={min:6,max:12,maxSets:3,rir:'1 a 3',rirMin:1};
+  if(f==='crianca') r={min:6,max:12,maxSets:2,rir:'3 ou mais',rirMin:3};
+  if(f==='idoso') r={min:10,max:15,maxSets:3,rir:'2 a 3',rirMin:2};
+  if(f==='fragil') r={min:8,max:12,maxSets:3,rir:'3 ou mais',rirMin:3};
+  if(novato&&f!=='crianca'){r.maxSets=Math.min(r.maxSets,2);r.rir='3 ou mais';r.rirMin=3}
+  r.seg={core:[15,45],coreg:[15,45],bal:[10,30],iso:[30,120],jump:[20,40]};
+  return r;
+}
+function padroesDe(p){
+  const f=faixa(p), c=p.cond||[];
+  const l=['squat','push','hinge','pull', c.includes('gestacao')?'coreg':'core'];
+  if(f==='idoso'||f==='fragil'||p.obj==='equilibrio') l.push('bal');
+  if(c.includes('hipertensao')) l.push('iso');
+  if(f==='crianca'&&!c.includes('obesidade')&&!(p.dor||[]).includes('joelho')) l.push('jump');
+  return l;
+}
+function escada(p,pad){
+  const eq=p.equip||[], c=p.cond||[], d=p.dor||[];
+  return PADROES[pad].passos.filter(s=>{
+    if(s.eq&&!eq.includes(s.eq)) return false;
+    if(s.eq2&&!eq.includes(s.eq2)) return false;
+    if(s.prono&&c.includes('gestacao')) return false;
+    if(s.joelho&&(c.includes('artrose')||d.includes('joelho'))) return false;
+    return true;
+  });
+}
+function estado(p,pad){
+  const lad=escada(p,pad), st=(p.niveis||{})[pad]||{};
+  let idx=lad.findIndex(s=>s.id===st.id);
+  if(idx<0){ // passo guardado não está disponível: pega o mais alto abaixo dele
+    const full=PADROES[pad].passos.map(s=>s.id), alvo=full.indexOf(st.id);
+    idx=0; lad.forEach((s,i)=>{if(full.indexOf(s.id)<=alvo) idx=i});
+  }
+  const pr=params(p,pad), seg=lad[idx]?.seg;
+  const [smin,smax]=pr.seg[pad]||[15,45];
+  const min=seg?smin:pr.min, max=seg?smax:pr.max;
+  let sets=st.sets||(p.exp==='intermediario'&&faixa(p)==='adulto'?2:1);
+  if(pad==='iso') sets=Math.max(sets,4);
+  if(pad==='bal'||pad==='jump') sets=Math.max(sets,2);
+  sets=Math.min(sets,pad==='iso'?4:pr.maxSets);
+  const alvo=Math.min(max,Math.max(min,st.alvo||min));
+  return {lad,idx,passo:lad[idx],sets,min,max,alvo,seg:!!seg,rir:pr.rir,rirMin:pr.rirMin,boas:st.boas||0};
+}
+/* progressão dupla + RIR + regra de dor */
+function ajustar(p,item){
+  const e=estado(p,item.pad), sets=item.sets.filter(s=>s.reps!==''&&s.reps!=null);
+  if(!sets.length) return null;
+  const reps=sets.map(s=>+s.reps), rirs=sets.map(s=>s.rir===''?2:+s.rir), dores=sets.map(s=>+(s.dor||0));
+  const st={id:e.passo.id,sets:e.sets,alvo:e.alvo,boas:e.boas};
+  let msg;
+  const desce=()=>{if(e.idx>0){st.id=e.lad[e.idx-1].id;st.alvo=e.min;st.boas=0;return true}st.alvo=e.min;st.boas=0;return false};
+  if(Math.max(...dores)>5){msg=desce()?'Dor acima de 5: desce para '+e.lad[e.idx-1].n:'Dor acima de 5: mantém o exercício mais fácil e reduz a meta';}
+  else if(Math.min(...reps)<e.min||(Math.min(...rirs)===0&&Math.min(...reps)<e.alvo)){msg=desce()?'Ficou abaixo da faixa: desce para '+e.lad[e.idx-1].n:'Ficou abaixo da faixa: volta ao início da meta';}
+  else if(reps.length>=e.sets&&Math.min(...reps)>=e.max&&Math.min(...rirs)>=2){
+    const maxS=item.pad==='iso'?4:params(p,item.pad).maxSets;
+    if(e.sets<maxS&&item.pad!=='bal'){st.sets=e.sets+1;st.alvo=e.min;msg='Topo da faixa com folga: mais uma série ('+st.sets+')'}
+    else if(e.idx<e.lad.length-1){st.id=e.lad[e.idx+1].id;st.alvo=e.min;st.boas=0;msg='Sobe para '+e.lad[e.idx+1].n}
+    else{st.alvo=e.max;msg='No topo da escada: mantenha ou use mochila com peso'}
+  } else {
+    st.alvo=Math.min(e.max,Math.min(...reps)+(e.seg?5:1)); st.boas=e.boas+1;
+    msg='Mantém e tenta '+st.alvo+(e.seg?' s':' repetições')+' na próxima';
+  }
+  p.niveis=p.niveis||{}; p.niveis[item.pad]=st;
+  return msg;
+}
+
+/* ---------- estado da tela ---------- */
+let V={tela:'home',pid:null,ses:null,parq:null};
+function ir(tela,extra){V={...V,tela,...extra};render();window.scrollTo(0,0)}
+
+/* ---------- telas ---------- */
+function statusParq(p){
+  const s=p.parq?.status;
+  if(!s) return '<span class="tag warn">Falta a triagem de saúde</span>';
+  if(s==='avaliar') return '<span class="tag bad">Precisa de avaliação profissional</span>';
+  if(s==='cuidados') return '<span class="tag warn">Liberado com cuidados</span>';
+  return '<span class="tag ok">Liberado</span>';
+}
+function semana(p){
+  const ini=new Date();ini.setDate(ini.getDate()-6);
+  const n=Object.values(sessoes).filter(s=>s.pid===p.id&&!s.abortada&&new Date(s.data+'T12:00')>=ini).length;
+  const meta=+p.dias||3;
+  return {n,meta,html:'<div class="week" title="Treinos nos últimos 7 dias">'+Array.from({length:meta},(_,i)=>'<i class="'+(i<n?'on':'')+'"></i>').join('')+'</div>'};
+}
+function home(){
+  $('#htitle').textContent='Quem vai treinar hoje?';
+  $('#hsub').textContent='Treinos com o peso do corpo, ajustados para cada pessoa da casa.';
+  const l=Object.values(pessoas).sort((a,b)=>a.nome.localeCompare(b.nome));
+  let h='';
+  if(!l.length) h+='<div class="note"><b>Comece cadastrando a primeira pessoa.</b> O app faz uma triagem de saúde, um teste de nível rápido e depois monta o treino do dia.</div>';
+  h+='<div class="grid">'+l.map(p=>{
+    const w=semana(p), ult=Object.values(sessoes).filter(s=>s.pid===p.id).sort((a,b)=>b.data.localeCompare(a.data))[0];
+    const ontem=ult&&diasEntre(ult.data,hoje())===0;
+    return '<div class="card person"><div class="ph"><div class="av">'+esc(p.nome.trim()[0]?.toUpperCase()||'?')+'</div><div><b>'+esc(p.nome)+'</b><span class="mut">'+esc(p.idade)+' anos · meta '+w.meta+'x/semana</span></div></div>'+
+    statusParq(p)+'<div class="row">'+w.html+'<span class="mut">'+w.n+' de '+w.meta+' na semana</span></div>'+
+    (p.checarDor?'<div class="note"><b>A dor de ontem voltou ao normal hoje de manhã?</b><div class="row" style="margin-top:8px"><button data-a="dorok" data-id="'+p.id+'">Sim</button><button data-a="dorruim" data-id="'+p.id+'">Não</button></div></div>':'')+
+    (ontem?'<span class="mut">Já treinou hoje. Amanhã é bom descansar ou só fazer equilíbrio.</span>':'')+
+    '<div class="row"><button class="hot" data-a="treinar" data-id="'+p.id+'">Treino de hoje</button><button data-a="perfil" data-id="'+p.id+'">Perfil</button><button class="ghost" data-a="hist" data-id="'+p.id+'">Histórico</button></div></div>';
+  }).join('')+'</div>';
+  h+='<p style="margin-top:20px"><button class="pri" data-a="nova">Adicionar pessoa</button></p>';
+  h+='<h2>Como o app decide o treino</h2><div class="grid">'+[
+   ['2 a 3 vezes por semana','Cada treino trabalha todos os grandes grupos: agachar, empurrar, quadril, puxar e core. Idosos ganham equilíbrio; crianças, saltos.'],
+   ['Pare com repetições sobrando','Ao fim de cada série você diz quantas ainda conseguiria fazer. Iniciantes e crianças param com 3 ou mais sobrando.'],
+   ['Escada de exercícios','Bateu o topo da faixa com folga: mais uma série, depois um exercício mais difícil. Não chegou ao mínimo: desce um degrau.'],
+   ['Dor até 5 de 10','Dor acima de 5, ou que não passa até a manhã seguinte, faz o exercício descer de nível. Dor no peito ou tontura: pare.']
+  ].map(([t,d])=>'<div class="card"><h3 style="margin-top:0">'+t+'</h3><p class="mut" style="margin:0">'+d+'</p></div>').join('')+'</div>';
+  app.innerHTML=h;
+}
+function chips(name,opts,sel,type='checkbox'){return '<div class="chips">'+opts.map(([v,t])=>'<label><input type="'+type+'" name="'+name+'" value="'+v+'"'+((Array.isArray(sel)?sel.includes(v):sel===v)?' checked':'')+'> '+t+'</label>').join('')+'</div>'}
+function perfil(){
+  const p=V.pid?pessoas[V.pid]:{equip:['cadeira'],dias:3,exp:'iniciante',obj:'saude'};
+  $('#htitle').textContent=V.pid?'Perfil de '+p.nome:'Nova pessoa';
+  $('#hsub').textContent='Esses dados definem a dose semanal, os exercícios possíveis e o ritmo de progresso.';
+  app.innerHTML='<form id="fp">'+
+  '<label for="f-nome">Nome</label><input id="f-nome" required value="'+esc(p.nome)+'">'+
+  '<label for="f-idade">Idade (anos)</label><input id="f-idade" type="number" min="5" max="110" required value="'+esc(p.idade)+'">'+
+  '<label>Experiência com treino de força</label>'+chips('exp',[['iniciante','Iniciante ou parado há meses'],['intermediario','Já treino regularmente']],p.exp,'radio')+
+  '<label>Objetivo principal</label>'+chips('obj',OBJ,p.obj,'radio')+
+  '<label for="f-dias">Treinos de força por semana</label><select id="f-dias">'+[2,3,4].map(n=>'<option'+(+p.dias===n?' selected':'')+'>'+n+'</option>').join('')+'</select>'+
+  '<label>Equipamento em casa</label>'+chips('equip',EQUIP,p.equip||[])+
+  '<label>Regiões com dor ou lesão</label>'+chips('dor',DORES,p.dor||[])+
+  '<label>Condições de saúde</label>'+chips('cond',CONDS,p.cond||[])+
+  '<div class="note mut">Crianças e adolescentes treinam sempre com um adulto por perto. Na gestação, o app tira exercícios de barriga para baixo e saltos; confirme com o obstetra.</div>'+
+  '<div class="row" style="margin-top:16px"><button class="pri" type="submit">'+(V.pid?'Salvar':'Continuar para a triagem')+'</button><button type="button" data-a="home">Cancelar</button>'+
+  (V.pid?'<button type="button" data-a="parq" data-id="'+p.id+'">Refazer triagem</button><button type="button" data-a="teste" data-id="'+p.id+'">Refazer teste de nível</button><button type="button" class="ghost" data-a="del" data-id="'+p.id+'">Excluir pessoa</button>':'')+'</div></form>';
+  $('#fp').onsubmit=e=>{
+    e.preventDefault();
+    const g=n=>[...document.querySelectorAll('input[name='+n+']:checked')].map(i=>i.value);
+    const q={...(V.pid?pessoas[V.pid]:{id:uid(),inicio:hoje(),niveis:{}}),nome:$('#f-nome').value.trim(),idade:+$('#f-idade').value,exp:g('exp')[0]||'iniciante',obj:g('obj')[0]||'saude',dias:+$('#f-dias').value,equip:g('equip'),dor:g('dor'),cond:g('cond')};
+    salvar('pessoas',q);
+    if(!V.pid) ir('parq',{pid:q.id,parq:null}); else ir('home');
+  };
+}
+function parq(){
+  const p=pessoas[V.pid]; const r=V.parq||{r:Array(7).fill(null),f:null};V.parq=r;
+  $('#htitle').textContent='Triagem de saúde';
+  $('#hsub').textContent=p.nome+(faixa(p)==='crianca'?' · o responsável responde':'')+' · baseada no PAR-Q+';
+  const algumSim=r.r.includes(true);
+  let h=PARQ.map((t,i)=>'<div class="q"><b>'+(i+1)+'. '+t+'</b>'+chips('q'+i,[['s','Sim'],['n','Não']],r.r[i]===true?'s':r.r[i]===false?'n':'','radio')+'</div>').join('');
+  if(algumSim) h+='<div class="q"><b>Essa condição está controlada e um médico ou profissional de educação física já liberou você para se exercitar?</b>'+chips('qf',[['s','Sim'],['n','Não ou não sei']],r.f===true?'s':r.f===false?'n':'','radio')+'</div>';
+  h+='<div class="row" style="margin-top:16px"><button class="pri" data-a="parqok">Concluir triagem</button><button data-a="home">Voltar</button></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('input[type=radio]').forEach(el=>el.onchange=()=>{
+    if(el.name==='qf') r.f=el.value==='s'; else r.r[+el.name.slice(1)]=el.value==='s';
+    if(el.name!=='qf'&&r.r.includes(true)!==algumSim) parq();
+  });
+}
+function concluirParq(){
+  const p=pessoas[V.pid], r=V.parq;
+  if(r.r.includes(null)) return aviso('Responda todas as perguntas.');
+  const sim=r.r.includes(true);
+  if(sim&&r.f===null) return aviso('Responda a pergunta final.');
+  const status=!sim?'liberado':r.f?'cuidados':'avaliar';
+  p.parq={data:hoje(),respostas:r.r,status};
+  salvar('pessoas',p);
+  if(status==='avaliar'){app.innerHTML='<div class="note alert"><b>Antes de começar, converse com um médico ou profissional de educação física.</b><p>Uma ou mais respostas indicam que é mais seguro ter uma avaliação. Quando tiver a liberação, volte ao perfil e refaça a triagem.</p></div><button class="pri" data-a="home">Voltar ao início</button>';return}
+  ir('teste',{});
+}
+function aviso(t){let n=$('#aviso');if(!n){n=document.createElement('div');n.id='aviso';n.className='note alert';app.prepend(n)}n.textContent=t;n.scrollIntoView({block:'center'})}
+function teste(){
+  const p=pessoas[V.pid];
+  $('#htitle').textContent='Teste de nível';
+  $('#hsub').textContent=p.nome+' · marque o exercício mais difícil que você faz 8 vezes com boa técnica (ou segura 20 s).';
+  app.innerHTML='<div class="note">Teste com calma, do mais fácil para o mais difícil, descansando 2 minutos entre tentativas. O treino começa um degrau abaixo do que você marcar, para sobrar margem.</div>'+
+  padroesDe(p).filter(x=>x!=='iso'&&x!=='jump').map(pad=>{
+    const lad=escada(p,pad);
+    return '<h3>'+PADROES[pad].nome+' <span class="mut">('+PADROES[pad].musc+')</span></h3><div class="ladder">'+
+      '<label><input type="radio" name="t-'+pad+'" value="-1" checked> Ainda não consigo nenhum / não sei</label>'+
+      lad.map((s,i)=>'<label><input type="radio" name="t-'+pad+'" value="'+i+'"> '+s.n+'</label>').join('')+'</div>';
+  }).join('')+'<div class="row" style="margin-top:18px"><button class="pri" data-a="testeok">Salvar e ver o treino</button><button data-a="home">Pular por agora</button></div>';
+}
+function concluirTeste(){
+  const p=pessoas[V.pid]; p.niveis=p.niveis||{};
+  padroesDe(p).filter(x=>x!=='iso'&&x!=='jump').forEach(pad=>{
+    const v=+(document.querySelector('input[name=t-'+pad+']:checked')?.value??-1), lad=escada(p,pad);
+    const i=Math.max(0,v-1);
+    p.niveis[pad]={id:lad[i].id,sets:null,alvo:null,boas:0};
+  });
+  p.teste=hoje(); salvar('pessoas',p); ir('treino',{ses:null});
+}
+function novaSessao(p){
+  return {id:uid(),pid:p.id,data:hoje(),itens:padroesDe(p).map(pad=>{const e=estado(p,pad);return {pad,ex:e.passo.n,sets:Array.from({length:e.sets},()=>({reps:'',rir:'',dor:''}))}})};
+}
+function treino(){
+  const p=pessoas[V.pid];
+  if(!p.parq) return ir('parq',{parq:null});
+  if(p.parq.status==='avaliar'){app.innerHTML='<div class="note alert"><b>'+esc(p.nome)+' precisa de avaliação profissional antes de treinar.</b><p>Depois da liberação, refaça a triagem no perfil.</p></div><div class="row"><button data-a="parq" data-id="'+p.id+'">Refazer triagem</button><button data-a="home">Voltar</button></div>';return}
+  if(!V.ses||V.ses.pid!==p.id) V.ses=novaSessao(p);
+  const s=V.ses, f=faixa(p), temDor=(p.dor||[]).length>0;
+  $('#htitle').textContent='Treino de '+p.nome;
+  $('#hsub').textContent=fmtData(s.data)+' · '+s.itens.length+' exercícios · descanso de 1 a 2 min entre séries';
+  let h='';
+  if(f==='crianca') h+='<div class="note"><b>Um adulto precisa acompanhar o treino.</b> Foco em técnica perfeita; pare sempre com pelo menos 3 repetições sobrando.</div>';
+  if(f==='idoso'||f==='fragil') h+='<div class="note"><b>Deixe uma cadeira firme ou parede ao alcance da mão</b> em todos os exercícios em pé. Quando a técnica estiver segura, suba rápido e desça devagar.</div>';
+  if((p.cond||[]).includes('hipertensao')) h+='<div class="note">Não prenda a respiração durante o esforço. Com pressão não controlada, treine só com liberação médica.</div>';
+  h+='<div class="note">Aqueça 5 minutos: marcha no lugar, círculos de braço e alguns agachamentos leves. Em cada série anote quantas fez e quantas ainda conseguiria fazer (Sobrando).</div>';
+  s.itens.forEach((it,k)=>{
+    const e=estado(p,it.pad), u=e.seg?' s':' rep.';
+    const feito=it.sets.every(x=>x.reps!=='');
+    h+='<div class="ex'+(feito?' done':'')+'"><div class="exh"><span class="mut">'+PADROES[it.pad].nome+' · '+PADROES[it.pad].musc+'</span><br><b>'+esc(it.ex)+'</b><br>'+
+      '<span>'+it.sets.length+(it.sets.length>1?' séries':' série')+' · meta '+e.alvo+u+' (faixa '+e.min+'–'+e.max+u+')'+(e.seg?'':' · pare com '+e.rir+' sobrando')+'</span>'+
+      ((p.dor||[]).includes('joelho')&&it.pad==='squat'?'<br><span class="mut">Joelho: use amplitude parcial, só até onde não doer.</span>':'')+
+      ((p.dor||[]).includes('punho')&&it.pad==='push'?'<br><span class="mut">Punho: apoie nos punhos fechados ou em halteres/garrafas.</span>':'')+
+      '</div><div class="exb">'+it.sets.map((st,j)=>
+      '<div class="set'+(temDor?' pain':'')+'"><span class="n">'+(j+1)+'</span>'+
+      '<div><label for="r-'+k+'-'+j+'">'+(e.seg?'Segundos':'Feitas')+'</label><input id="r-'+k+'-'+j+'" inputmode="numeric" type="number" min="0" max="300" data-k="'+k+'" data-j="'+j+'" data-f="reps" value="'+esc(st.reps)+'"></div>'+
+      '<div><label for="i-'+k+'-'+j+'">Sobrando</label><select id="i-'+k+'-'+j+'" data-k="'+k+'" data-j="'+j+'" data-f="rir">'+[['','—'],['0','0'],['1','1'],['2','2'],['3','3'],['4','4+']].map(([v,t])=>'<option value="'+v+'"'+(String(st.rir)===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
+      (temDor?'<div><label for="d-'+k+'-'+j+'">Dor 0–10</label><select id="d-'+k+'-'+j+'" data-k="'+k+'" data-j="'+j+'" data-f="dor">'+Array.from({length:11},(_,v)=>'<option'+(String(st.dor||0)===String(v)?' selected':'')+'>'+v+'</option>').join('')+'</select></div>':'')+
+      '<button data-a="desc" aria-label="Iniciar descanso">Descanso</button></div>').join('')+'</div></div>';
+  });
+  h+='<div class="row" style="margin:20px 0"><button class="hot" data-a="fim">Concluir treino</button><button class="stop" data-a="parar">Parar: senti algo errado</button><button class="ghost" data-a="home">Sair sem salvar</button></div>';
+  h+='<div class="timer hidden" id="timer"><span id="tt">1:30</span><span class="row"><button data-a="t30">+30 s</button><button data-a="tstop">Fechar</button></span></div>';
+  app.innerHTML=h;
+  app.querySelectorAll('[data-f]').forEach(el=>el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+    s.itens[+el.dataset.k].sets[+el.dataset.j][el.dataset.f]=el.value;
+    try{localStorage.setItem(LS+'-ses',JSON.stringify(s))}catch(e){}
+  }));
+}
+let tm=null,tLeft=0;
+function timer(sec){
+  tLeft=sec;$('#timer')?.classList.remove('hidden');clearInterval(tm);
+  const tick=()=>{const t=$('#tt');if(!t){clearInterval(tm);return}t.textContent=Math.floor(tLeft/60)+':'+String(tLeft%60).padStart(2,'0');if(tLeft<=0){t.textContent='Próxima série!';clearInterval(tm);try{navigator.vibrate?.(300)}catch(e){}}tLeft--};
+  tick();tm=setInterval(tick,1000);
+}
+function concluir(){
+  const p=pessoas[V.pid], s=V.ses;
+  if(!s.itens.some(it=>it.sets.some(x=>x.reps!==''))) return aviso('Preencha pelo menos uma série antes de concluir.');
+  const res=s.itens.map(it=>({ex:it.ex,msg:ajustar(p,it)||'Não registrado: mantém'}));
+  const maxDor=Math.max(0,...s.itens.flatMap(it=>it.sets.map(x=>+(x.dor||0))));
+  if(maxDor>0) p.checarDor={data:s.data,pads:s.itens.filter(it=>it.sets.some(x=>+(x.dor||0)>0)).map(it=>it.pad)};
+  s.res=res; salvar('sessoes',s); salvar('pessoas',p);
+  try{localStorage.removeItem(LS+'-ses')}catch(e){}
+  V.ses=null;
+  $('#htitle').textContent='Treino concluído!';
+  $('#hsub').textContent=p.nome+' · próximo treino já ajustado';
+  app.innerHTML='<h2>O que muda no próximo treino</h2><table><tbody>'+res.map(r=>'<tr><td><b>'+esc(r.ex)+'</b></td><td>'+esc(r.msg)+'</td></tr>').join('')+'</tbody></table>'+
+  (maxDor>0?'<div class="note">Amanhã de manhã o app vai perguntar se a dor voltou ao normal. Se não voltou, os exercícios dessa região descem um nível.</div>':'')+
+  '<p><button class="pri" data-a="home">Voltar ao início</button></p>';
+}
+function parar(){
+  const p=pessoas[V.pid], s=V.ses;
+  if(s&&s.itens.some(it=>it.sets.some(x=>x.reps!==''))){s.abortada=true;salvar('sessoes',s)}
+  V.ses=null;try{localStorage.removeItem(LS+'-ses')}catch(e){}
+  $('#htitle').textContent='Treino interrompido';$('#hsub').textContent=p.nome;
+  app.innerHTML='<div class="note alert"><b>Pare o exercício e sente-se.</b><p>Dor no peito, falta de ar fora do normal, tontura forte, desmaio ou dor aguda: procure atendimento. Em emergência ligue <b>192</b> (SAMU).</p><p>Dor articular forte ou diferente do habitual: descanse e só volte a treinar essa região sem dor. Se persistir, procure um profissional.</p></div><button class="pri" data-a="home">Voltar ao início</button>';
+}
+function hist(){
+  const p=pessoas[V.pid];
+  $('#htitle').textContent='Histórico de '+p.nome;
+  $('#hsub').textContent='Triagem em '+(p.parq?fmtData(p.parq.data):'—')+(p.teste?' · teste de nível em '+fmtData(p.teste):'');
+  const l=Object.values(sessoes).filter(s=>s.pid===p.id).sort((a,b)=>b.data.localeCompare(a.data));
+  const re=p.teste&&diasEntre(p.teste,hoje())>=42;
+  let h=re?'<div class="note"><b>Já faz 6 semanas do último teste de nível.</b> Refaça para recalibrar. <button data-a="teste" data-id="'+p.id+'">Refazer teste</button></div>':'';
+  h+='<h2>Nível atual</h2><table><tbody>'+padroesDe(p).map(pad=>{const e=estado(p,pad);return '<tr><td>'+PADROES[pad].nome+'</td><td><b>'+esc(e.passo.n)+'</b><br><span class="mut">degrau '+(e.idx+1)+' de '+e.lad.length+' · '+e.sets+'x '+e.alvo+(e.seg?' s':' rep.')+'</span></td></tr>'}).join('')+'</tbody></table>';
+  h+='<h2>Sessões</h2>'+(l.length?'<table class="stack"><thead><tr><th>Data</th><th>Exercícios</th></tr></thead><tbody>'+l.map(s=>'<tr><td>'+fmtData(s.data)+(s.abortada?'<br><span class="tag bad">interrompido</span>':'')+'</td><td>'+s.itens.map(it=>esc(it.ex)+': '+it.sets.filter(x=>x.reps!=='').map(x=>esc(x.reps)).join(' / ')).join('<br>')+'</td></tr>').join('')+'</tbody></table>':'<p class="mut">Nenhum treino ainda.</p>');
+  h+='<p><button class="pri" data-a="home">Voltar</button></p>';
+  app.innerHTML=h;
+}
+function render(){
+  const t=V.tela;
+  if(t!=='home'&&V.pid&&!pessoas[V.pid]&&t!=='perfil') V.tela='home';
+  ({home,perfil,parq,teste,treino,hist}[V.tela]||home)();
+}
+
+/* ---------- ações ---------- */
+let confDel=null;
+app.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id;
+  if(a==='home') ir('home',{ses:null});
+  else if(a==='nova') ir('perfil',{pid:null});
+  else if(a==='perfil') ir('perfil',{pid:id});
+  else if(a==='parq') ir('parq',{pid:id,parq:null});
+  else if(a==='parqok') concluirParq();
+  else if(a==='teste') ir('teste',{pid:id});
+  else if(a==='testeok') concluirTeste();
+  else if(a==='treino'||a==='treinar') ir('treino',{pid:id,ses:V.ses&&V.ses.pid===id?V.ses:null});
+  else if(a==='hist') ir('hist',{pid:id});
+  else if(a==='desc') timer(faixa(pessoas[V.pid])==='crianca'?60:90);
+  else if(a==='t30') tLeft+=30;
+  else if(a==='tstop'){clearInterval(tm);$('#timer').classList.add('hidden')}
+  else if(a==='fim') concluir();
+  else if(a==='parar') parar();
+  else if(a==='dorok'){const p=pessoas[id];delete p.checarDor;salvar('pessoas',p);render()}
+  else if(a==='dorruim'){const p=pessoas[id];p.niveis=p.niveis||{};(p.checarDor.pads||[]).forEach(pad=>{const e=estado(p,pad);if(e.idx>0)p.niveis[pad]={id:e.lad[e.idx-1].id,sets:e.sets,alvo:e.min,boas:0}});delete p.checarDor;salvar('pessoas',p);render()}
+  else if(a==='del'){
+    if(confDel!==id){confDel=id;b.textContent='Toque de novo para excluir';return}
+    Object.values(sessoes).filter(s=>s.pid===id).forEach(s=>apagar('sessoes',s.id));apagar('pessoas',id);ir('home',{pid:null});
+  }
+});
+
+/* ---------- início ---------- */
+function telaLogin(msg){
+  $('#htitle').textContent='Entrar';
+  $('#hsub').textContent='Use o e-mail cadastrado pela família. Você recebe um link para entrar, sem senha.';
+  app.innerHTML='<form id="fl"><label for="l-email">Seu e-mail</label><input id="l-email" type="email" autocomplete="email" required>'+
+  '<p><button class="pri" type="submit">Receber link de acesso</button></p></form>'+(msg?'<div class="note">'+esc(msg)+'</div>':'');
+  $('#fl').onsubmit=async e=>{
+    e.preventDefault();
+    const email=$('#l-email').value.trim().toLowerCase();
+    const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
+    telaLogin(error?'Não foi possível enviar: '+error.message:'Pronto! Abra o e-mail enviado para '+email+' neste mesmo aparelho e toque no link.');
+  };
+}
+async function sair(){await sb.auth.signOut();usuario=null;pessoas={};sessoes={};lsSave();telaLogin()}
+lsLoad();
+try{const r=JSON.parse(localStorage.getItem(LS+'-ses')||'null');if(r&&r.data===hoje())V={tela:'treino',pid:r.pid,ses:r,parq:null}}catch(e){}
+if(!CFG.url||!window.supabase){setSync('Modo local (sem servidor)');render()}
+else{
+  sb=window.supabase.createClient(CFG.url,CFG.key);
+  sb.auth.onAuthStateChange((ev,session)=>{
+    const novo=session?.user||null, mudou=(novo?.id)!==(usuario?.id);
+    usuario=novo;
+    if(!usuario){setSync('Não conectado');telaLogin();return}
+    $('#sync').innerHTML='<button class="ghost" id="bsair" style="color:#fff;min-height:0;padding:0">Sair</button>';
+    $('#bsair').onclick=sair;
+    if(mudou){render();carregar()}
+  });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)carregar()});
+}
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
