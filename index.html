@@ -64,13 +64,25 @@ label{display:block;font-weight:600;margin:12px 0 4px}
 .timer button{border-color:var(--bg);color:var(--bg);background:transparent;min-height:40px;padding:6px 12px}
 .ladder{display:flex;flex-direction:column;gap:6px}
 .ladder label{display:flex;gap:10px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:8px 12px;margin:0;font-weight:400;cursor:pointer}
-.ladder input{width:auto;min-height:0}
+.ladder input{width:auto;min-height:0;flex:none}
 .ladder label:has(input:checked){border-color:var(--main)}
 .q{border-top:1px solid var(--line);padding:12px 0}
 .q .chips{margin-top:6px}
 table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
 .hidden{display:none}
 .sync{font-size:13px;opacity:.9}
+.fig{width:100%;max-width:340px;display:block;margin:0 auto}
+.fig .obj{fill:light-dark(#c9c3b6,#4a4741)}.fig .chao{fill:light-dark(#e2ddd2,#34322e)}
+.fig .corpo{stroke:var(--main);stroke-width:7;stroke-linecap:round}.fig .tras{stroke:color-mix(in srgb,var(--main) 45%,var(--bg));stroke-width:7;stroke-linecap:round}
+.fig .cab{fill:var(--main)}.fig .elas{stroke:#2a9d6a;stroke-width:3;stroke-linecap:round}.fig .olho{stroke:#fff;stroke-width:2}
+.mini{width:110px;flex:none}
+.como{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:start;padding:12px 16px 0}
+@media(max-width:600px){.como{grid-template-columns:1fr}}
+.como .fig{max-height:190px}
+.como ol{margin:0;padding-left:20px}.como li{margin-bottom:4px}
+details.passo summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--main)}
+.lib{display:flex;gap:12px;align-items:flex-start}.lib .fig{width:150px;flex:none;margin:0}
+@media(max-width:520px){.lib{flex-direction:column}.lib .fig{width:100%}}
 footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:var(--mut)}
 @media (prefers-reduced-motion:no-preference){.card,.ex{transition:border-color .2s}}
 </style>
@@ -84,6 +96,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:va
 <main id="app"><p>Carregando o app…</p></main>
 <footer>O app orienta com base nas diretrizes da OMS, ACSM e NSCA, mas não substitui avaliação de médico ou profissional de educação física. Em emergência ligue 192 (SAMU).</footer>
 <script src="config.js"></script>
+<script src="exercicios.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
@@ -241,6 +254,12 @@ function ajustar(p,item){
   return msg;
 }
 
+function comoFazer(id,nome,aberto){
+  const e=window.EXERCICIOS?.[id]; if(!e) return '';
+  return '<div class="como">'+figuraExercicio(id)+'<div><details class="passo"'+(aberto?' open':'')+'><summary>Como fazer</summary><ol>'+e.passos.map(t=>'<li>'+t+'</li>').join('')+'</ol>'+
+    '<p class="mut"><b>Atenção:</b> '+e.cuidado+'</p></details><a href="'+videoExercicio(nome)+'" target="_blank" rel="noopener">Ver vídeos deste exercício</a></div></div>';
+}
+function idDe(pad,nome){return (PADROES[pad].passos.find(s=>s.n===nome)||{}).id}
 /* ---------- estado da tela ---------- */
 let V={tela:'home',pid:null,ses:null,parq:null};
 function ir(tela,extra){V={...V,tela,...extra};render();window.scrollTo(0,0)}
@@ -274,7 +293,7 @@ function home(){
     (ontem?'<span class="mut">Já treinou hoje. Amanhã é bom descansar ou só fazer equilíbrio.</span>':'')+
     '<div class="row"><button class="hot" data-a="treinar" data-id="'+p.id+'">Treino de hoje</button><button data-a="perfil" data-id="'+p.id+'">Perfil</button><button class="ghost" data-a="hist" data-id="'+p.id+'">Histórico</button></div></div>';
   }).join('')+'</div>';
-  h+='<p style="margin-top:20px"><button class="pri" data-a="nova">Adicionar pessoa</button></p>';
+  h+='<p class="row" style="margin-top:20px"><button class="pri" data-a="nova">Adicionar pessoa</button><button data-a="lib">Ver todos os exercícios</button></p>';
   h+='<h2>Como o app decide o treino</h2><div class="grid">'+[
    ['2 a 3 vezes por semana','Cada treino trabalha todos os grandes grupos: agachar, empurrar, quadril, puxar e core. Idosos ganham equilíbrio; crianças, saltos.'],
    ['Pare com repetições sobrando','Ao fim de cada série você diz quantas ainda conseguiria fazer. Iniciantes e crianças param com 3 ou mais sobrando.'],
@@ -343,7 +362,7 @@ function teste(){
     const lad=escada(p,pad);
     return '<h3>'+PADROES[pad].nome+' <span class="mut">('+PADROES[pad].musc+')</span></h3><div class="ladder">'+
       '<label><input type="radio" name="t-'+pad+'" value="-1" checked> Ainda não consigo nenhum / não sei</label>'+
-      lad.map((s,i)=>'<label><input type="radio" name="t-'+pad+'" value="'+i+'"> '+s.n+'</label>').join('')+'</div>';
+      lad.map((s,i)=>'<label><input type="radio" name="t-'+pad+'" value="'+i+'"> '+figuraExercicio(s.id,'fig mini')+'<span>'+s.n+'</span></label>').join('')+'</div>';
   }).join('')+'<div class="row" style="margin-top:18px"><button class="pri" data-a="testeok">Salvar e ver o treino</button><button data-a="home">Pular por agora</button></div>';
 }
 function concluirTeste(){
@@ -356,7 +375,7 @@ function concluirTeste(){
   p.teste=hoje(); salvar('pessoas',p); ir('treino',{ses:null});
 }
 function novaSessao(p){
-  return {id:uid(),pid:p.id,data:hoje(),itens:padroesDe(p).map(pad=>{const e=estado(p,pad);return {pad,ex:e.passo.n,sets:Array.from({length:e.sets},()=>({reps:'',rir:'',dor:''}))}})};
+  return {id:uid(),pid:p.id,data:hoje(),itens:padroesDe(p).map(pad=>{const e=estado(p,pad);return {pad,ex:e.passo.n,id:e.passo.id,sets:Array.from({length:e.sets},()=>({reps:'',rir:'',dor:''}))}})};
 }
 function treino(){
   const p=pessoas[V.pid];
@@ -378,7 +397,7 @@ function treino(){
       '<span>'+it.sets.length+(it.sets.length>1?' séries':' série')+' · meta '+e.alvo+u+' (faixa '+e.min+'–'+e.max+u+')'+(e.seg?'':' · pare com '+e.rir+' sobrando')+'</span>'+
       ((p.dor||[]).includes('joelho')&&it.pad==='squat'?'<br><span class="mut">Joelho: use amplitude parcial, só até onde não doer.</span>':'')+
       ((p.dor||[]).includes('punho')&&it.pad==='push'?'<br><span class="mut">Punho: apoie nos punhos fechados ou em halteres/garrafas.</span>':'')+
-      '</div><div class="exb">'+it.sets.map((st,j)=>
+      '</div>'+comoFazer(it.id||idDe(it.pad,it.ex),it.ex,false)+'<div class="exb">'+it.sets.map((st,j)=>
       '<div class="set'+(temDor?' pain':'')+'"><span class="n">'+(j+1)+'</span>'+
       '<div><label for="r-'+k+'-'+j+'">'+(e.seg?'Segundos':'Feitas')+'</label><input id="r-'+k+'-'+j+'" inputmode="numeric" type="number" min="0" max="300" data-k="'+k+'" data-j="'+j+'" data-f="reps" value="'+esc(st.reps)+'"></div>'+
       '<div><label for="i-'+k+'-'+j+'">Sobrando</label><select id="i-'+k+'-'+j+'" data-k="'+k+'" data-j="'+j+'" data-f="rir">'+[['','—'],['0','0'],['1','1'],['2','2'],['3','3'],['4','4+']].map(([v,t])=>'<option value="'+v+'"'+(String(st.rir)===v?' selected':'')+'>'+t+'</option>').join('')+'</select></div>'+
@@ -433,10 +452,20 @@ function hist(){
   h+='<p><button class="pri" data-a="home">Voltar</button></p>';
   app.innerHTML=h;
 }
+function lib(){
+  $('#htitle').textContent='Exercícios';
+  $('#hsub').textContent='Cada grupo vai do mais fácil ao mais difícil. Toque em "Como fazer" para ver o passo a passo.';
+  let h='<p><button class="pri" data-a="home">Voltar</button></p>';
+  for(const pad in PADROES){
+    h+='<h2>'+PADROES[pad].nome+' <span class="mut" style="font-size:15px;font-weight:400">'+PADROES[pad].musc+'</span></h2>';
+    h+=PADROES[pad].passos.map((s,i)=>'<div class="card" style="margin-bottom:12px"><b>'+(i+1)+'. '+s.n+'</b>'+comoFazer(s.id,s.n,false)+'</div>').join('');
+  }
+  app.innerHTML=h;
+}
 function render(){
   const t=V.tela;
   if(t!=='home'&&V.pid&&!pessoas[V.pid]&&t!=='perfil') V.tela='home';
-  ({home,perfil,parq,teste,treino,hist}[V.tela]||home)();
+  ({home,perfil,parq,teste,treino,hist,lib}[V.tela]||home)();
 }
 
 /* ---------- ações ---------- */
@@ -453,6 +482,7 @@ app.addEventListener('click',e=>{
   else if(a==='testeok') concluirTeste();
   else if(a==='treino'||a==='treinar') ir('treino',{pid:id,ses:V.ses&&V.ses.pid===id?V.ses:null});
   else if(a==='hist') ir('hist',{pid:id});
+  else if(a==='lib') ir('lib',{});
   else if(a==='desc') timer(faixa(pessoas[V.pid])==='crianca'?60:90);
   else if(a==='t30') tLeft+=30;
   else if(a==='tstop'){clearInterval(tm);$('#timer').classList.add('hidden')}
