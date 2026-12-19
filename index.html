@@ -122,28 +122,28 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;font-size:13px;color:va
 const PADROES={
  push:{nome:'Empurrar',musc:'peito, ombros, tríceps',passos:[
   {id:'p0',n:'Flexão na parede'},{id:'p1',n:'Flexão inclinada na mesa ou bancada',eq:'mesa'},{id:'p2',n:'Flexão de joelhos',prono:1},{id:'p2h',n:'Supino no chão com halteres',eq:'halteres'},{id:'bh',n:'Supino no banco com halteres',eq:'banco',eq2:'halteres'},
-  {id:'p3',n:'Flexão completa',prono:1},{id:'p4',n:'Flexão com pés elevados',prono:1},{id:'p5',n:'Flexão arqueiro',prono:1}]},
+  {id:'p3',n:'Flexão completa',prono:1},{id:'p4',n:'Flexão com pés elevados',prono:1},{id:'p5',uni:'lado',n:'Flexão arqueiro',prono:1}]},
  pull:{nome:'Puxar',musc:'costas, bíceps',passos:[
-  {id:'r0',n:'Remada com toalha presa na porta'},{id:'r0h',n:'Remada curvada com halteres',eq:'halteres'},{id:'r0b',n:'Remada unilateral apoiada no banco',eq:'banco',eq2:'halteres'},{id:'r1',n:'Remada sob a mesa, joelhos dobrados',eq:'mesa'},
+  {id:'r0',n:'Remada com toalha presa na porta'},{id:'r0h',n:'Remada curvada com halteres',eq:'halteres'},{id:'r0b',uni:'lado',n:'Remada unilateral apoiada no banco',eq:'banco',eq2:'halteres'},{id:'r1',n:'Remada sob a mesa, joelhos dobrados',eq:'mesa'},
   {id:'r2',n:'Remada sob a mesa, pernas estendidas',eq:'mesa'},{id:'r1c',n:'Remada no cabo de vassoura entre duas cadeiras',eq:'cabo'},{id:'r3',n:'Barra: descida lenta (negativa)',eq:'barra'},
   {id:'r4',n:'Barra assistida com elástico',eq:'barra',eq2:'elastico'},{id:'r5',n:'Barra fixa',eq:'barra'}]},
  squat:{nome:'Agachar',musc:'coxas, glúteos',passos:[
-  {id:'s0',n:'Sentar e levantar da cadeira'},{id:'s1',n:'Agachamento livre'},{id:'s1h',n:'Agachamento goblet com halter',eq:'halteres'},{id:'s1b',n:'Subida no banco',eq:'banco'},{id:'s2',n:'Afundo parado (passada)'},
-  {id:'s3',n:'Agachamento búlgaro (pé de trás na cadeira)',joelho:1},{id:'s4',n:'Agachamento numa perna só, com apoio',joelho:1}]},
+  {id:'s0',n:'Sentar e levantar da cadeira'},{id:'s1',n:'Agachamento livre'},{id:'s1h',n:'Agachamento goblet com halter',eq:'halteres'},{id:'s1b',uni:'perna',n:'Subida no banco',eq:'banco'},{id:'s2',uni:'perna',n:'Afundo parado (passada)'},
+  {id:'s3',uni:'perna',n:'Agachamento búlgaro (pé de trás na cadeira)',joelho:1},{id:'s4',uni:'perna',n:'Agachamento numa perna só, com apoio',joelho:1}]},
  hinge:{nome:'Quadril',musc:'glúteos, posterior da coxa',passos:[
-  {id:'h0',n:'Ponte de glúteo'},{id:'h1',n:'Ponte com pausa de 3 s no alto'},{id:'h1h',n:'Levantamento terra romeno com halteres',eq:'halteres'},{id:'h2',n:'Ponte numa perna só'},
-  {id:'h3',n:'Elevação de quadril com costas no sofá'},{id:'h3b',n:'Elevação de quadril no banco com halter',eq:'banco',eq2:'halteres'},{id:'h4',n:'Stiff numa perna só'}]},
+  {id:'h0',n:'Ponte de glúteo'},{id:'h1',n:'Ponte com pausa de 3 s no alto'},{id:'h1h',n:'Levantamento terra romeno com halteres',eq:'halteres'},{id:'h2',uni:'perna',n:'Ponte numa perna só'},
+  {id:'h3',n:'Elevação de quadril com costas no sofá'},{id:'h3b',n:'Elevação de quadril no banco com halter',eq:'banco',eq2:'halteres'},{id:'h4',uni:'perna',n:'Stiff numa perna só'}]},
  core:{nome:'Core',musc:'abdômen, lombar',passos:[
   {id:'c0',n:'Prancha com joelhos',seg:1,prono:1},{id:'c1',n:'Prancha',seg:1,prono:1},{id:'c2',n:'Dead bug (inseto morto)'},
-  {id:'c3',n:'Prancha lateral',seg:1},{id:'c3t',n:'Prancha alta com toque no ombro',seg:1,prono:1},{id:'c4',n:'Hollow hold (canoinha)',seg:1}]},
+  {id:'c3',uni:'lado',n:'Prancha lateral',seg:1},{id:'c3t',n:'Prancha alta com toque no ombro',seg:1,prono:1},{id:'c4',n:'Hollow hold (canoinha)',seg:1}]},
  coreg:{nome:'Core (gestação)',musc:'abdômen, assoalho pélvico',passos:[
   {id:'g0',n:'Respiração com ativação do assoalho pélvico, sentada',seg:1},{id:'g1',n:'Bird dog (quatro apoios, braço e perna opostos)'},
-  {id:'g2',n:'Prancha lateral com joelhos',seg:1}]},
+  {id:'g2',uni:'lado',n:'Prancha lateral com joelhos',seg:1}]},
  ombro:{nome:'Ombros',musc:'ombros, tríceps',passos:[
   {id:'o0',n:'Desenvolvimento sentado com halteres',eq:'halteres'},{id:'o1',n:'Desenvolvimento em pé com halteres',eq:'halteres'}]},
  bal:{nome:'Equilíbrio',musc:'prevenção de quedas',seg:1,passos:[
   {id:'b0',n:'Em pé, mãos apoiadas na cadeira',seg:1},{id:'b1',n:'Pés juntos, sem apoio (cadeira perto)',seg:1},
-  {id:'b2',n:'Um pé à frente do outro (tandem)',seg:1},{id:'b3',n:'Num pé só (cadeira perto)',seg:1},{id:'b4',n:'Num pé só, olhos fechados (cadeira perto)',seg:1}]},
+  {id:'b2',uni:'lado',n:'Um pé à frente do outro (tandem)',seg:1},{id:'b3',uni:'perna',n:'Num pé só (cadeira perto)',seg:1},{id:'b4',uni:'perna',n:'Num pé só, olhos fechados (cadeira perto)',seg:1}]},
  iso:{nome:'Isométrico para pressão',musc:'coxas; ajuda a baixar a pressão',passos:[
   {id:'i0',n:'Agachamento isométrico na parede',seg:1}]},
  jump:{nome:'Saltos e brincadeira',musc:'ossos, coordenação',passos:[
@@ -489,7 +489,7 @@ function treino(){
     const e=estado(p,it.pad), u=e.seg?' s':' rep.';
     const feito=it.sets.every(x=>x.reps!=='');
     h+='<div class="ex'+(feito?' done':'')+'" id="ex-'+k+'"><div class="exh"><span class="mut">'+PADROES[it.pad].nome+' · '+PADROES[it.pad].musc+'</span><br><b>'+esc(it.ex)+'</b><br>'+
-      '<span>'+it.sets.length+(it.sets.length>1?' séries':' série')+' de '+e.alvo+u+(e.seg?'':' · pare com '+e.rir+' repetições sobrando')+'</span>'+
+      '<span>'+it.sets.length+(it.sets.length>1?' séries':' série')+' de '+e.alvo+u+(e.passo.uni?' por '+e.passo.uni:'')+(e.seg?'':' · pare com '+e.rir+' repetições sobrando')+'</span>'+(e.passo.uni?'<br><span class="mut">Faça a série com '+(e.passo.uni==='perna'?'uma perna e logo depois com a outra':'um lado e logo depois com o outro')+', e só então descanse.</span>':'')+
       ((p.dor||[]).includes('joelho')&&it.pad==='squat'?'<br><span class="mut">Joelho: use amplitude parcial, só até onde não doer.</span>':'')+
       ((p.dor||[]).includes('punho')&&it.pad==='push'?'<br><span class="mut">Punho: apoie nos punhos fechados ou em halteres/garrafas.</span>':'')+
       '</div>'+comoFazer(it.id||idDe(it.pad,it.ex),it.ex,false)+'<div class="exb">'+it.sets.map((st,j)=>{
